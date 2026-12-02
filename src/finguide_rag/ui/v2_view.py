@@ -225,6 +225,18 @@ class Gate:
     reason: str
 
 
+BUDGET_NOTE_PREFIX = "LLM 호출 상한에 닿아"
+
+
+def display_note(note: str, mode: str, blocked: int) -> str:
+    """서비스 알림을 화면 문구로. 오프라인(상한 0)에서 저장 결과가 없어 막힌 단계는 '호출 상한'이 아니라
+    오프라인 모드 때문이므로 그렇게 보여 준다. 엔진 기록(res.notes)은 바꾸지 않는다. 판정·게이트와 무관."""
+    if mode == "offline" and note.startswith(BUDGET_NOTE_PREFIX):
+        return (f"오프라인 모드라 저장된 결과가 없는 {blocked}개 단계를 실행하지 않았습니다 (새 AI 호출 0회). "
+                "해당 단계는 안전한 쪽(확인 필요·안내 보류)으로 처리했습니다.")
+    return note
+
+
 def copy_gate(record: RunRecord | None, current_fp: str, confirmed: bool) -> Gate:
     """직원 확인 · 복사 허용 여부. 위에서부터 하나라도 걸리면 닫힌다.
 
@@ -343,6 +355,7 @@ def wilson(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
 
 
 __all__ = [
+    "display_note",
     "VERDICT_KO", "REASON_KO", "BV_KO", "StatusView", "machine_view", "count_line", "bv_view", "bv_trail",
     "block_reasons", "ClaimRow", "claim_rows", "duplicate_flags", "exclusion_summary", "evidence_signature",
     "input_fingerprint", "RunRecord", "new_record", "Gate", "copy_gate", "number_spans", "Metric",

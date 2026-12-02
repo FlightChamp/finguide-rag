@@ -66,7 +66,7 @@ def render_detail(rec: vv.RunRecord) -> None:
             reasons = ", ".join(ko for _, ko, _ in r.reasons) or "근거 일치"
             st.markdown(f"- `{r.claim_id}` **{vv.VERDICT_KO[r.verdict]}** ({esc(reasons)}) — {esc(r.text)}")
         for n in res.notes:
-            st.caption(f"알림: {n}")
+            st.caption(f"알림: {vv.display_note(n, rec.mode, res.blocked_calls)}")
     with t2:
         if rec.customer_text:
             st.markdown(f'<div class="ws-quote" style="white-space:pre-wrap">{esc(rec.customer_text)}</div>',

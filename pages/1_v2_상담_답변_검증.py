@@ -69,6 +69,15 @@ SS = st.session_state
 # ---------------------------------------------------------------------------
 
 @st.cache_resource(show_spinner=False)
+def shared_llm_cache() -> dict:
+    """온라인·오프라인 서비스가 함께 쓰는 LLM 캐시(메모리). 프로세스에 하나.
+    서비스는 모드별로 따로 만들어지는데(오프라인은 client 가 아예 없음 → API 호출 불가),
+    각자 디스크 캐시를 만들 때 한 번만 읽으면 먼저 만들어진 쪽이 나중 결과를 못 보고(U6),
+    저장할 때 자기 사본으로 파일을 덮어써 다른 쪽 결과를 지운다. 같은 dict 를 쓰게 해 둘 다 막는다."""
+    return {}
+
+
+@st.cache_resource(show_spinner=False)
 def get_service(online: bool):
     v1.ensure_importable()
     v1.load_env()
@@ -77,7 +86,12 @@ def get_service(online: bool):
     if online and os.environ.get("OPENAI_API_KEY"):
         from openai import OpenAI
         client = OpenAI(timeout=LLM_TIMEOUT_S, max_retries=1)
-    return V2Service.build(ROOT, client=client)
+    svc = V2Service.build(ROOT, client=client)
+    shared = shared_llm_cache()
+    for k, v in svc.cache.cache.items():      # 이 서비스가 디스크에서 읽은 항목 중 아직 없는 것만 합친다
+        shared.setdefault(k, v)
+    svc.cache.cache = shared
+    return svc
 
 
 def hits_to_evidences(pipeline, question: str) -> list[dict]:
@@ -486,7 +500,7 @@ def render_review(rec: vv.RunRecord) -> None:
                 + f'<div class="c">근거 일치 {s.get("OK", 0)} · 직원 확인 필요 {s.get("CHECK", 0)} · 사용 금지 '
                   f'{s.get("PROHIBITED", 0)}</div></div>', unsafe_allow_html=True)
     for n in res.notes:
-        st.warning(n)
+        st.warning(vv.display_note(n, rec.mode, res.blocked_calls))
 
     refs = EvidenceRefs()
     if issues:
