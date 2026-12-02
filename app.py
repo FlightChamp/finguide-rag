@@ -665,6 +665,23 @@ def apply_custom_theme() -> None:
       section[data-testid="stSidebar"] .fg-hint {{
         color: {ON_NAVY_MUTED} !important;
       }}
+      /* 화면 이동 (v1 ↔ v2). 기본 페이지 목록은 config.toml 에서 숨기고 이름을 직접 붙인다 */
+      section[data-testid="stSidebar"] [data-testid="stPageLink"] a {{
+        background: rgba(255,255,255,0.055); border: 1px solid rgba(255,255,255,0.13);
+        border-radius: 8px; margin-bottom: 6px;
+      }}
+      section[data-testid="stSidebar"] [data-testid="stPageLink"] a span,
+      section[data-testid="stSidebar"] [data-testid="stPageLink"] a p {{
+        color: {ON_NAVY} !important; font-weight: 600;
+      }}
+      section[data-testid="stSidebar"] [data-testid="stPageLink"] a[aria-current="page"] {{
+        border-left: 3px solid {SECONDARY_SOFT}; background: rgba(255,255,255,0.12);
+      }}
+      .fg-v2-entry {{
+        background: #FFFFFF; border: 1px solid {LINE}; border-left: 4px solid {SECONDARY};
+        border-radius: 8px; padding: 10px 14px; margin: 6px 0 4px 0;
+        color: {INK} !important; font-size: 0.9rem;
+      }}
       section[data-testid="stSidebar"] [data-testid="stCheckbox"] svg {{
         fill: {SECONDARY_SOFT};
       }}
@@ -979,7 +996,36 @@ def render_header() -> None:
     """, unsafe_allow_html=True)
 
 
+V2_PAGE = "pages/1_v2_상담_답변_검증.py"
+V2_PAGES = [   # (파일, 메뉴 이름, 아이콘) — v2 직원용 워크스페이스 세 화면
+    (V2_PAGE, "v2 · 상담 검증", "🛡️"),
+    ("pages/2_v2_검증_기록.py", "v2 · 검증 기록", "🗂️"),
+    ("pages/3_v2_성능_및_한계.py", "v2 · 성능 및 한계", "📊"),
+]
+
+
+def safe_page_link(page: str, label: str, icon: str) -> None:
+    """st.page_link 은 페이지 목록이 등록된 멀티페이지 실행에서만 동작한다.
+    페이지 파일을 단독으로 돌리거나(테스트 등) 구버전 Streamlit 이면 예외가 나므로, 그때는 안내 문구로 대신한다."""
+    try:
+        st.page_link(page, label=label, icon=icon)
+    except Exception:  # noqa: BLE001 — 메뉴 실패가 화면 전체를 멈추게 하지 않는다
+        st.caption(f"{icon} {label} (사이드바 메뉴에서 이동)")
+
+
+def render_nav() -> None:
+    """사이드바 맨 위 화면 이동. v1 · v2 두 화면이 같은 메뉴를 쓴다 (v2 페이지도 이 함수를 부른다)."""
+    with st.sidebar:
+        st.markdown('<div class="fg-card-title">화면</div>', unsafe_allow_html=True)
+        safe_page_link("app.py", label="v1 · 근거 기반 답변", icon="📄")
+        for page, label, icon in V2_PAGES:
+            if (ROOT / page).exists():
+                safe_page_link(page, label=label, icon=icon)
+        st.markdown("---")
+
+
 def render_metrics_sidebar() -> tuple[bool, bool]:
+    render_nav()
     with st.sidebar:
         st.markdown('<div class="fg-card-title">측정된 성능</div>',
                     unsafe_allow_html=True)
@@ -1466,6 +1512,10 @@ def main() -> None:
     st.session_state.setdefault("error", "")
 
     render_header()
+    if (ROOT / V2_PAGE).exists():
+        st.markdown('<div class="fg-v2-entry"><b>v2</b> · 직원이 쓴 답변 초안을 문장 단위로 근거와 대조하고, '
+                    '고객용 쉬운 설명까지 검사합니다.</div>', unsafe_allow_html=True)
+        safe_page_link(V2_PAGE, label="v2 상담 검증으로 이동", icon="🛡️")
     offline, debug = render_metrics_sidebar()
     st.markdown("<br>", unsafe_allow_html=True)
 

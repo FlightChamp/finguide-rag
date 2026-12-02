@@ -116,7 +116,7 @@ CSS = f"""
   .ws-step.now b {{ background:{NAVY}; color:#FFFFFF !important; }}
 
   /* ── 메인 실행 버튼 (입력 두 칸 아래, 가운데) — key 로 붙는 st-key-* 클래스만 사용 ── */
-  .st-key-v2_cta {{ border-top:1px solid {LINE}; margin-top:10px; padding-top:18px; }}
+  .st-key-v2_cta {{ border-top:1px solid {LINE}; margin-top:6px; padding-top:16px; }}
   .st-key-v2_cta button {{ min-height:50px; }}
   .st-key-v2_cta button p {{ font-size:16px !important; }}
   .ws-cta-help {{ text-align:center; font-size:14px; color:#475569 !important; margin-top:2px; }}
@@ -167,6 +167,28 @@ CSS = f"""
                   padding:10px 14px; margin: 6px 0 10px 0; }}
   .ws-pre {{ white-space:pre-wrap; font-family:inherit; font-size:15px; line-height:1.6; color:{INK} !important;
             background:#F8FAFC; border:1px solid {LINE}; border-radius:8px; padding:12px 14px; margin:0; }}
+  /* ── 작성 모드: 진행 한 줄 · 입력 카드 ────────────────────────── */
+  .ws-prog {{ display:flex; align-items:center; flex-wrap:wrap; gap:6px 0; margin: 2px 0 14px 0; font-size:14px; }}
+  .ws-prog .s {{ display:inline-flex; align-items:center; gap:7px; color:{MUTED} !important; white-space:nowrap; }}
+  .ws-prog .n {{ width:22px; height:22px; border-radius:50%; border:1.5px solid #CBD5E1; display:inline-flex;
+                align-items:center; justify-content:center; font-size:12.5px; font-weight:700; color:{MUTED} !important; }}
+  .ws-prog .s.now {{ color:{DEEP} !important; font-weight:700; text-decoration:underline; text-underline-offset:5px; }}
+  .ws-prog .s.now .n {{ background:{NAVY}; border-color:{NAVY}; color:#FFFFFF !important; }}
+  .ws-prog .s.done {{ color:{INK} !important; }}
+  .ws-prog .s.done .n {{ background:#EEF8F1; border-color:#BFE3CB; color:#15803D !important; }}
+  .ws-prog .sep {{ display:inline-block; width:40px; height:1.5px; background:#CBD5E1; margin:0 12px; }}
+  .st-key-v2_input {{ background:{SURFACE}; border-radius:12px !important; padding: 22px 24px 18px 24px !important; }}
+  .st-key-v2_input label p {{ font-size:15px !important; font-weight:600 !important; color:{DEEP} !important; }}
+  .ws-hint {{ font-size:14px; color:{MUTED} !important; }}
+  /* ── 'AI 초안 생성' 보조 버튼: 연한 남색 바탕 + 남색 테두리 · 아이콘 (실행 버튼보다 한 단계 낮은 위계) ── */
+  .st-key-v2_gen_btn {{ margin-top:2px; }}
+  .st-key-v2_gen_btn button {{ background:#EEF3F8 !important; border:1px solid #C9D6E3 !important; border-radius:8px !important;
+                              min-height:40px; padding:0 16px !important; transition: background .15s, border-color .15s; }}
+  .st-key-v2_gen_btn button p, .st-key-v2_gen_btn button span {{ color:{NAVY} !important; font-size:14.5px !important; font-weight:600 !important; }}
+  .st-key-v2_gen_btn button:hover {{ background:#E2EAF3 !important; border-color:{NAVY} !important; }}
+  .st-key-v2_gen_btn button:disabled {{ background:#F4F6F9 !important; border-color:{LINE} !important; opacity:1; }}
+  .st-key-v2_gen_btn button:disabled p, .st-key-v2_gen_btn button:disabled span {{ color:#9AA5B4 !important; }}
+  .st-key-v2_undo_btn button p, .st-key-v2_undo_btn button span {{ color:{NAVY} !important; font-size:14px !important; }}
 </style>
 """
 
@@ -222,8 +244,7 @@ def page_header(eyebrow: str, title: str, sub: str) -> None:
                 + (f'<div class="sub">{esc(sub)}</div>' if sub else "") + '</div></div>', unsafe_allow_html=True)
 
 
-DISCLAIMER = ("공개 문서 기반 개인 포트폴리오 프로토타입이며 어떤 금융기관의 공식 서비스가 아닙니다. "
-              "시연에는 가상의 질문만 사용하고 실제 고객 개인정보를 입력하지 마세요.")
+DISCLAIMER = "공개 문서 기반 프로토타입이며 특정 금융기관의 공식 서비스가 아닙니다."
 
 
 def sidebar(show_settings: bool = False, budget: int = 0) -> bool:

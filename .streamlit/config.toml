@@ -17,5 +17,10 @@
 fileWatcherType = "none"
 maxUploadSize = 5
 
+[client]
+# 기본 페이지 목록은 파일 이름(app, 1 v2 상담 답변 검증)을 그대로 보여 준다.
+# 화면 이름을 통일하려고 숨기고, app.render_nav() 에서 이름을 붙인 링크로 대신한다.
+showSidebarNavigation = false
+
 [browser]
 gatherUsageStats = false
