@@ -189,6 +189,8 @@ class RunRecord:
     error: str = ""
     notes: list[str] = field(default_factory=list)
     origin: str = "직접 작성"                   # 초안 출처: 직접 작성 | AI 초안 (수정 없음) | AI 초안 (직원 수정)
+    # v2-C 출처 검사 결과 (ScopeCheck.to_dict + a_verdict). A 판정과 따로 보관한다. 교육 근거가 없으면 빈 목록.
+    scope: list[dict] = field(default_factory=list)
 
     @property
     def ok(self) -> bool:
@@ -218,6 +220,12 @@ def new_record(run_id: int, question: str, draft: str, evidences: list[dict], mo
                      list(evidences or []), mode, input_fingerprint(question, draft, evidences, mode), origin=origin)
 
 
+def scope_blocking(record: "RunRecord") -> list[dict]:
+    """복사를 막는 C 출처 검사 결과 (A 가 OK 인데 출처 검사가 CHECK 인 문장)."""
+    return [s for s in getattr(record, "scope", None) or []
+            if s.get("status") == "CHECK" and s.get("a_verdict") == "OK"]
+
+
 @dataclass(frozen=True)
 class Gate:
     can_confirm: bool
@@ -231,6 +239,7 @@ def copy_gate(record: RunRecord | None, current_fp: str, confirmed: bool) -> Gat
     1. 결과 없음 / 실행 오류                → 닫힘
     2. 지금 입력이 검증한 입력과 다름        → 닫힘 (질문·초안·근거·설정 중 하나라도 바뀜)
     3. 초안에 사용 금지(PROHIBITED) 문장      → 닫힘. 수정·재검증 필요 (엔진 FinalLabel 의 뜻 그대로)
+    3-C. C 출처 검사 CHECK 가 A 의 OK 문장에 걸림 → 닫힘 (고객 문구에 들어간 문장이므로). 교육 근거가 없으면 해당 없음
     4. 역검증 PASS 가 아님 (BLOCK·대상 없음)  → 닫힘. 직원 확인으로도 열 수 없다
     5. 직원 미확인                          → 확인만 가능, 복사 닫힘
     """
@@ -244,6 +253,11 @@ def copy_gate(record: RunRecord | None, current_fp: str, confirmed: bool) -> Gat
         # 엔진 FinalLabel.PROHIBITED 의 뜻 = '안내 금지 claim 포함 — 수정 전 안내 불가'. 나머지 문장의 쉬운 설명이
         # 역검증을 통과했더라도 초안을 고쳐 다시 검증하기 전에는 복사를 열지 않는다 (엔진 정책보다 엄격하게만 적용).
         return Gate(False, False, "사용 금지 문장이 있어 고객 안내 전 초안 수정과 재검증이 필요합니다. "
+                                  "직원 확인으로 해제되지 않습니다.")
+    if scope_blocking(record):
+        # A 는 OK 로 봤지만 근거가 일반 금융교육 자료뿐이거나(상품 조건) 기준일 확인이 필요한 수치 → 더 엄격한 쪽을 따른다
+        return Gate(False, False, "출처 확인이 필요한 문장이 고객 문구에 있어 복사할 수 없습니다. "
+                                  "상품 문서·최신 공식 자료로 확인해 초안을 고친 뒤 다시 검증하세요. "
                                   "직원 확인으로 해제되지 않습니다.")
     if record.customer_text is None:
         s = record.result.simplify.status

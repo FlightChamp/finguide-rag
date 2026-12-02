@@ -8,6 +8,8 @@
          자동 수정 후 PASS / 확인 후 초안 수정 → 무효화 / 질문 변경 → 근거·결과 무효화 / 근거 재검색
          API 실패 → fail-closed / 실행 예외 → 이전 결과 숨김 / 반복 클릭 → 중복 호출 없음 / 캐시 재사용
          새 상담 / 새 세션 / 검증 기록 · 성능 및 한계 화면 / v1 첫 화면
+    C  v2-C 출처 표시 (U8): 교육 근거 배지·기준일·최신성 4상태·누락 표시, PRODUCT 회귀 없음, MIXED 구분,
+       교육 근거만으로 상품 조건 승인 불가, 출처 CHECK 복사 우회 불가, 결과 섞임 없음, fail-closed
     판정 로직은 건드리지 않는다. 가짜 응답은 scripts/v2_ui_fakes.py.
 
 실행
@@ -158,6 +160,18 @@ def _patch():
     V2Service.build = classmethod(lambda cls, root, client=None, cache_path=None: HOLDER["orig_build"](
         cls, root, client=HOLDER["client"], cache_path=HOLDER["cache"]))
     V2Service.run = HOLDER["orig_run"]
+    from finguide_rag.ui import v2_sources as vs
+    HOLDER.setdefault("orig_c", vs.get_c_components)
+    vs.get_c_components = HOLDER["orig_c"]            # 기본: v2-C 꺼짐 (기존 화면 그대로)
+
+
+def c_on(edu_evs=None):
+    """v2-C 켬: 실제 규칙 라우터 + 가짜 교육 경로(합성 근거). 실제 기관 자료·인덱스·API 를 쓰지 않는다."""
+    from finguide_rag.routing.router import RuleRouter
+    from finguide_rag.ui import v2_sources as vs
+    HOLDER["edu"] = F.FakeEdu(edu_evs)
+    router = RuleRouter.from_project(ROOT)
+    vs.get_c_components = lambda root, pipeline: (router, HOLDER["edu"])
 
 
 def new_app(mode="pass", fail=False, cache: Path | None = None):
@@ -621,6 +635,186 @@ def _():
     assert '<span class="s done"><span class="n">✓</span>직원 확인 · 복사' in md(at)
     blk = fill_and_run(new_app("block"), F.SCENARIOS["block"]["draft"])
     assert '<span class="s skip"><span class="n">3</span>직원 확인 · 복사 (해당 없음)' in md(blk)
+
+
+# ===========================================================================
+# C — v2-C 출처 표시 (U8). 합성 교육 근거 + 가짜 LLM. 실제 기관 자료·인덱스·API 없음
+# ===========================================================================
+
+@case("CU1 교육 근거 출처 표시: 배지·기관·자료명·판·기준일은 메타데이터 그대로, 합성 자료는 '실제 기관 자료 아님'")
+def _():
+    from finguide_rag.ui import v2_sources as vs
+    v = vs.edu_source_view(F.edu_evidence())
+    assert (v.org, v.title, v.edition, v.as_of) == ("합성기관(개발용)", F.EDU_META["document_title"], "테스트판", "2021"), v
+    assert "일반 금융교육 자료" in v.badge and "실제 기관 자료 아님" in v.badge and not v.missing
+    h = vs.edu_source_html(F.edu_evidence(), label="근거 1")
+    for t in ("근거 1", "일반 금융교육 자료", "합성기관(개발용)", "테스트판", "기준일 2021"):
+        assert html.escape(t) in h, t
+    assert vs.source_type_of(F.EVIDENCES[0]) == "product_doc" and vs.source_type_of(F.edu_evidence()) == "edu"
+
+
+@case("CU2 currency_status 네 상태: current 는 '실시간 최신성 보증 아님', outdated_possible 변경 가능, outdated 현행 아님, unknown 미확인")
+def _():
+    from finguide_rag.ui import v2_sources as vs
+    want = {"current": ("기준일 확인됨", "보증하지는 않습니다"), "outdated_possible": ("변경 가능", "바뀌었을 수 있습니다"),
+            "outdated": ("현행 기준 아님", "안내하지 마세요"), "unknown": ("최신성 미확인", "확인되지 않았습니다")}
+    for cur, (chip_t, note_t) in want.items():
+        v = vs.edu_source_view(F.edu_evidence(currency=cur))
+        assert v.currency == cur and v.currency_chip == chip_t and note_t in v.currency_note, (cur, v)
+    assert vs.edu_source_view(F.edu_evidence(currency="latest!!")).currency == "unknown"   # 모르는 값 → unknown
+    assert vs.edu_source_view(F.edu_evidence(currency="current")).currency_tone == "neutral"
+    assert vs.edu_source_view(F.edu_evidence(currency="outdated")).currency_tone == "bad"
+
+
+@case("CU3 메타데이터 누락: 추측하지 않고 '미기재' · 최신성은 unknown (fail-closed)")
+def _():
+    from finguide_rag.ui import v2_sources as vs
+    bare = {"chunk_id": "edu_x_c0001", "text": "합성 문장"}
+    v = vs.edu_source_view(bare)
+    assert (v.org, v.title, v.edition, v.as_of, v.currency) == ("미기재",) * 4 + ("unknown",), v
+    assert set(v.missing) == {"기관", "자료명", "판·버전", "기준일"} and not v.synthetic
+    assert "2021" not in vs.edu_source_html(bare)
+
+
+@case("CU4 복사 게이트: 출처 CHECK 가 A 의 OK 문장에 걸리면 닫힘 · 확인으로 해제 안 됨 · 교육 근거 없으면 기존과 같음")
+def _():
+    rec = _record("pass")
+    fp = rec.fingerprint
+    assert rec.scope == [] and vv.copy_gate(rec, fp, True).can_copy         # 기존 입력: 그대로
+    rec.scope = [{"claim_id": "c1", "status": "CHECK", "code": "EDU_SOURCE_FOR_PRODUCT", "a_verdict": "OK", "detail": "x"}]
+    g = vv.copy_gate(rec, fp, True)
+    assert not g.can_confirm and not g.can_copy and "출처 확인" in g.reason and "해제되지 않습니다" in g.reason
+    rec.scope = [{"claim_id": "c2", "status": "CHECK", "code": "AS_OF_REQUIRED", "a_verdict": "CHECK", "detail": "x"}]
+    assert vv.copy_gate(rec, fp, True).can_copy                              # 이미 고객 문구 밖인 문장 → 영향 없음
+    rec.scope = [{"claim_id": "c1", "status": "PASS", "a_verdict": "OK"}]
+    assert vv.copy_gate(rec, fp, True).can_copy
+
+
+@case("C1 v2-C 켬 + PRODUCT 질문: 하나은행 근거 카드·결과가 C 꺼짐과 같음 (회귀 없음)")
+def _():
+    if not ST:
+        return "SKIP"
+    off = fill_and_run(new_app("pass"), F.SCENARIOS["pass"]["draft"])
+    no_exc(off)
+    r_off, md_off = cur(off), md(off)
+    on = new_app("pass")
+    c_on()
+    on = fill_and_run(on, F.SCENARIOS["pass"]["draft"])
+    no_exc(on)
+    r_on = cur(on)
+    assert HOLDER["edu"].searches == 0, "PRODUCT 질문인데 교육 인덱스를 검색함"
+    assert r_on.evidences == r_off.evidences and r_on.scope == [] and r_on.customer_text == r_off.customer_text
+    strip = lambda t: t.replace(f"#{r_on.run_id} {r_on.created}", "").replace(f"#{r_off.run_id} {r_off.created}", "")
+    assert strip(md(on)) == strip(md_off), "C 를 켜면 PRODUCT 화면 문구가 달라짐"
+    assert "일반 금융교육 자료" not in md(on)
+
+
+@case("C2 GENERAL: 교육 근거만, 출처 배지·기관·자료명·판·기준일·최신성 표시, 일반 개념은 출처 PASS → 확인 후 복사")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass")
+    c_on()
+    at = fill_and_run(at, F.D_EDU_GEN, question=F.Q_GEN)
+    no_exc(at)
+    rec = cur(at)
+    assert all(e["chunk_id"].startswith("edu_") for e in rec.evidences) and HOLDER["pipeline"].searches == 0
+    t = md(at)
+    for x in ("일반 금융교육 자료", "실제 기관 자료 아님", "합성기관(개발용)", "테스트판", "기준일 2021", "변경 가능",
+              "근거 출처: 하나은행 상품 문서 0건 · 일반 금융교육 자료 1건"):
+        assert html.escape(x) in t, x
+    assert rec.scope and all(s["status"] == "PASS" for s in rec.scope), rec.scope
+    at.checkbox(key=rec.confirm_key).check().run()
+    assert copy_open(at)
+
+
+@case("C3 교육 근거만으로 상품 조건 → A 는 OK 여도 출처 CHECK · 확인 체크 없음 · 복사 불가 (우회 불가)")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass")
+    c_on()
+    at = fill_and_run(at, F.D_EDU_PROD, question=F.Q_GEN)
+    no_exc(at)
+    rec = cur(at)
+    assert rec.result.verify.final.final.value == "OK", "A 판정이 바뀜 (A 는 그대로여야 함)"
+    assert [s["code"] for s in rec.scope] == ["EDU_SOURCE_FOR_PRODUCT"] and rec.scope[0]["a_verdict"] == "OK"
+    assert "출처 확인 필요" in md(at) and "상품 조건의 근거로 쓰지 마세요" in md(at)
+    assert not has(at, "checkbox", rec.confirm_key) and not copy_open(at) and not has_final(at)
+
+
+@case("C4 숫자 있는 일반 설명: 최신성 미확인 근거면 출처 CHECK(복사 불가), current 로 확인된 근거면 복사 가능")
+def _():
+    if not ST:
+        return "SKIP"
+    for cur_status, can in (("outdated_possible", False), ("unknown", False), ("current", True)):
+        at = new_app("pass")
+        c_on([F.edu_evidence(cid="edu_fx_c0005", text=F.EN_TXT, currency=cur_status)])
+        at = fill_and_run(at, F.D_EDU_NUM, question="예금자보호란 무엇인가요?")
+        no_exc(at)
+        rec = cur(at)
+        blocked = bool(vv.scope_blocking(rec))
+        assert blocked == (not can), (cur_status, rec.scope)
+        if can:
+            at.checkbox(key=rec.confirm_key).check().run()
+            assert copy_open(at), cur_status
+        else:
+            assert not has(at, "checkbox", rec.confirm_key) and not copy_open(at), cur_status
+
+
+@case("C5 MIXED: 하나은행 근거(기존 표시) + 교육 근거(출처 배지)를 섞지 않고 함께 표시")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass")
+    c_on([F.edu_evidence(cid="edu_fx_c0002", text=F.E2_TXT)])
+    at = fill_and_run(at, F.D_MIX, question=F.Q_MIX)
+    no_exc(at)
+    rec = cur(at)
+    kinds = [e["chunk_id"].startswith("edu_") for e in rec.evidences]
+    assert kinds == [False, True], kinds                      # 하나은행 먼저, 교육 근거 뒤 — 출처 구분 유지
+    t = md(at)
+    assert "근거 출처: 하나은행 상품 문서 1건 · 일반 금융교육 자료 1건" in t
+    assert html.escape(F.EVIDENCES[0]["citation"]) in t and "일반 금융교육 자료" in t
+    assert {s["claim_id"]: s["status"] for s in rec.scope} == {"c1": "NOT_APPLICABLE", "c2": "PASS"}, rec.scope
+
+
+@case("C6 이전 결과와 새 결과가 섞이지 않음: 복사 가능 결과 → 초안을 상품 조건으로 바꿈 → 이전 확인·복사 무효, 새 결과는 출처 CHECK")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass")
+    c_on()
+    at = fill_and_run(at, F.D_EDU_GEN, question=F.Q_GEN)
+    first = cur(at)
+    at.checkbox(key=first.confirm_key).check().run()
+    assert copy_open(at)
+    open_edit(at)
+    at.text_area(key="v2_draft_input").input(F.D_EDU_PROD).run()
+    assert not copy_open(at) and not has_final(at), "초안을 바꿨는데 이전 복사가 남음"
+    at.button(key="v2_run").click().run()
+    second = cur(at)
+    assert second.run_id != first.run_id and vv.scope_blocking(second) and not vv.scope_blocking(first)
+    assert not copy_open(at) and not has(at, "checkbox", second.confirm_key)
+
+
+@case("C7 fail-closed: 교육 근거 + API 실패 → 고객 문구 없음·복사 불가 / 교육 검색 실패 → 검증 시작 안 함")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass", fail=True)
+    c_on()
+    at = fill_and_run(at, F.D_EDU_GEN, question=F.Q_GEN)
+    no_exc(at)
+    rec = cur(at)
+    assert rec.customer_text is None and not copy_open(at) and not has(at, "checkbox", rec.confirm_key)
+    at2 = new_app("pass")
+    c_on()
+    HOLDER["edu"].fail = True
+    at2 = fill_and_run(at2, F.D_EDU_GEN, question=F.Q_GEN)
+    no_exc(at2)
+    assert at2.session_state["v2_runs"] == [] and HOLDER["client"].n == 0, "교육 검색 실패인데 검증이 실행됨"
+    assert "근거 검색에 실패" in " ".join(i.value for i in at2.info)
 
 
 def main() -> int:
