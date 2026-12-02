@@ -1,6 +1,6 @@
 {
   "code": {
-    "bundle": "c3bc783ea358aa9b3afec5a9e24c4cdcc95d7551a41e006f3712d1218dd1013f",
+    "bundle": "d04a968a5dc0bdf9a51a54a1e1b5bcfd65d366d42270029841e511f001263eb2",
     "files": {
       "src/finguide_rag/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "src/finguide_rag/chunking/__init__.py": "4099db9c076a1260de2da6de40c04b9b2cba70d36ff6c511625eec4b279c8c85",
@@ -32,7 +32,7 @@
       "src/finguide_rag/retrieval/sparse_retriever.py": "f2e93030c2a3009ff2ae14c7a05ffe5c73492823c0f23857b3f582c6a2c62195",
       "src/finguide_rag/schema.py": "fd9b187c1c09f36321e4dcce2111bb27690a31e3e7784b7282abc1eae2cdd2f3",
       "src/finguide_rag/ui/__init__.py": "49d28feb8ccf3dbd77d06428a33b32a25e579f59f958f8a0d9b012bdbf5cd81e",
-      "src/finguide_rag/ui/v2_theme.py": "746619eb2464b6041695c787dee29989ddd907d02548162d0d4756278ccf999a",
+      "src/finguide_rag/ui/v2_theme.py": "af97ca965e5ec8930f919aa068c3e6adb45ae962c9619e7d277ffe322b9ba490",
       "src/finguide_rag/ui/v2_view.py": "166f25411918c6be617c35ff0cb7703bb0856af7a5d3b50c62bb0bb8e97943ff",
       "src/finguide_rag/verification/__init__.py": "3b012a0a0878d74aba9ea7171cea58a8f8a161d4bef55d5d3abd15bab5274230",
       "src/finguide_rag/verification/back_verify.py": "b79a8de3cafdeedc1930af0f670056d375b7f56cbe6606d31c64c2eb0ccfb90c",
@@ -47,7 +47,7 @@
       "src/finguide_rag/verification/simplify.py": "68bf9dfffb98823e2db8ec667cbfc59672492ff39695c0e93024c674adaeecfe"
     }
   },
-  "created": "2026-12-02T16:19:55",
+  "created": "2026-12-02T16:33:08",
   "embedding_fingerprint": {
     "dim": 384,
     "head3": [
@@ -71,16 +71,16 @@
   },
   "git": {
     "branch": "v2/dev",
-    "dirty_count": 8,
+    "dirty_count": 6,
     "dirty_relevant": [],
-    "head": "c31e6c4d405fce58502d0d13e4ee8498d6f065d4"
+    "head": "7529a5f93b19628edc473da9c27b9ed446de2ef0"
   },
   "llm": {
-    "cache_calls": 73,
-    "cache_hits": 41,
+    "cache_calls": 0,
+    "cache_hits": 114,
     "cache_misses": 0,
     "llm_errors": 0,
-    "mode": "call-missing",
+    "mode": "cache-only",
     "model": "gpt-4.1-mini"
   },
   "pipeline": {
