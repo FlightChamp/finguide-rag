@@ -368,7 +368,7 @@ TIME_SENSITIVE 를 범위 범주에서 빼고 별도 속성으로 둔다.
 
 - 인덱스는 분리한다. 교육 인덱스는 `faiss/e5-small-edu`, `bm25/edu` 에 둔다. 하나은행 인덱스 파일은 그대로 둔다.
 - top1 은 인덱스별로 따로 정의하고 따로 보고한다. 서로 다른 인덱스의 top1 을 비교하지 않는다.
-- `EvidenceRef.source_type` (product_doc / edu) 은 생성 → A → scope_check → B → UI → 기록까지 그대로 전달된다.
+- 근거 출처(product_doc / edu)는 생성 → A → scope_check → B → UI → 기록까지 추적된다. [구현 변경 2026-12-02] A 스키마(`EvidenceRef`)에 필드를 추가하지 않고, 교육 청크 ID 의 `edu_` 접두어(스키마·인덱스 빌더가 강제)로 판별한다. A 직렬화·캐시 키를 건드리지 않기 위해서다.
 - 데이터와 지시를 분리한다. 청크는 구분자로 감싼 "자료"로만 넣고, 정규화 단계에서 지시문 패턴이 보이면 표시한다.
 - UI 에는 근거별 corpus 배지 · 기관 · 자료명 · 기준일 · currency 상태를 표시한다. 복사 게이트는 그대로다.
 
@@ -380,12 +380,12 @@ TIME_SENSITIVE 를 범위 범주에서 빼고 별도 속성으로 둔다.
 
 | 단계 | 내용 | 원문 필요 | 상태 |
 |---|---|---|---|
-| U0 | 수동 QA → 커밋 → `v2-ab-ui-baseline` | 아니오 | 사용자 실행 대기 |
-| U1 | 74 기준선 · 75 비교 · 77 테스트 · overlay 템플릿 | 아니오 | **코드 완료 (77: 26/26 PASS, 가짜 임베딩)**. 실제 기준선은 사용자 PC 에서 생성 |
-| U2 | `corpus/edu_schema.py` + `70_edu_registry_check.py` | 아니오 (합성 fixture) | 예정 |
-| U3 | `routing/router.py` + `73_test_router.py` | 아니오 (합성 질문) | 예정 |
-| U4 | pipeline 이중 경로. 교육 인덱스가 없으면 v1 과 같은 동작 | 아니오 (합성 미니 인덱스) | 예정 |
-| U5 | `verification/source_scope.py` + A/B 회귀 | 아니오 | 예정 |
+| U0 | 수동 QA → 커밋 → `v2-ab-ui-baseline` | 아니오 | 커밋·push 완료. **수동 QA 결과와 태그 대기** |
+| U1 | 74 기준선 · 75 비교 · 77 테스트 · overlay 템플릿 | 아니오 | **완료** (2026-12-02). 기준선 R@5 0.979 · MRR 0.828 · 53건 FA 1/33 · 과잉거절 2/20, 재실행 149/149 IDENTICAL |
+| U2 | `corpus/edu_schema.py` + `70_edu_registry_check.py` | 아니오 (합성 fixture) | **완료** (78: 26/26) |
+| U3 | `routing/router.py` + `73_test_router.py` | 아니오 (합성 질문) | **완료** (73: 33/33). 기존 96·53 은 전부 PRODUCT |
+| U4 | `routing/c_pipeline.py` (CPipeline). 교육 인덱스가 없으면 v1 과 같은 동작 | 아니오 (합성 미니 인덱스) | **완료** (79: 25/25, 실제 임베딩). 기존 `pipeline.py` 수정 없음 |
+| U5 | `verification/source_scope.py` + A/B 회귀 | 아니오 | **코드 완료** (80: 20/20, 68 · 62 통과 — 이 환경). 사용자 PC 확인 대기 |
 | — | 게이트 L | — | 회신 대기 |
 | U6–U9 | 수집 → 인덱스 → UI → dev 조정 → freeze → held-out | 예 | 게이트 L 이후 |
 | U10 | rc1 점검 · 사용자 승인 | — | — |
@@ -417,14 +417,15 @@ TIME_SENSITIVE 를 범위 범주에서 빼고 별도 속성으로 둔다.
   - 합성 질문 30건 (경로별 6, 적대 5유형 각 1건 이상)
   - **96 · 53 원문 질문 전체를 라우터에 통과시켜 PRODUCT 가 아닌 경로로 간 문항 목록을 출력** → overlay 후보에 추가 (판단은 사람)
 
-**U4 — 이중 경로 파이프라인**
+**U4 — 이중 경로 파이프라인** [구현 변경 2026-12-02: `pipeline.py` 를 고치지 않고 `CPipeline` 이 감싸는 구조로 했다. PRODUCT 경로는 `Pipeline.answer()` 를 그대로 호출한다. GENERAL 에서 교육 경로가 거절하면 v1 경로로 되돌린다.]
 - 교육 인덱스가 없거나 라우터가 꺼져 있으면 v1 과 완전히 같다. U1 기준선과 75 비교에서 전부 IDENTICAL 이어야 한다.
 - 합성 미니 교육 인덱스 (청크 20개, 직접 작성한 일반 개념 문장, 주입 문장 2개 포함)로 GENERAL · MIXED 흐름을 확인한다.
 - 74 를 C 모드로 확장해 각 질문의 `route` 를 기록한다. 75 는 이미 route 를 처리한다.
 
 **U5 — C 출처 범위 검사**
-- `source_scope.py`: §7.2 판정표를 구현한다. 입력은 A 결과 + EvidenceRef.source_type 이고, LLM 은 쓰지 않는다.
-- `EvidenceRef.source_type` 기본값은 "product_doc" 이다. 기존 직렬화 · 캐시 키를 바꾸지 않도록, 필드가 없으면 기본값으로 읽는다.
+- `source_scope.py`: §7.2 판정표를 구현한다. 입력은 A 결과(Claim · Verification)이고, LLM 은 쓰지 않는다.
+- [구현 변경 2026-12-02] 출처는 chunk_id 의 `edu_` 접두어로 판별한다. `EvidenceRef` 스키마는 바꾸지 않는다.
+- C 사유 코드(`EDU_SOURCE_FOR_PRODUCT`, `AS_OF_REQUIRED`, `SCOPE_UNCLEAR`)는 별도 열거형 `ScopeCode` 이며 A 의 `ReasonCode` 에 추가하지 않는다.
 - 테스트: 판정표 각 칸별 합성 fixture + "상품명은 있지만 일반 claim", "숫자는 있지만 일반 claim" 사례
 - 회귀: edu 근거가 없는 입력으로 60 · 61 · 68 · 62 · 69 출력이 같은지 확인한다.
 
