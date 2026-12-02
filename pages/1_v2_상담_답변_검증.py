@@ -52,6 +52,7 @@ for p in (ROOT, ROOT / "src"):
         sys.path.insert(0, str(p))
 
 import app as v1  # noqa: E402  — v1 유틸 (파이프라인 캐시 · 결과 변환 · 테마 · 메뉴)
+from finguide_rag.ui import v2_sources as vs  # noqa: E402  — v2-C 근거 출처 표시 (교육 근거만)
 from finguide_rag.ui import v2_view as vv  # noqa: E402
 from finguide_rag.ui.v2_theme import (DISCLAIMER, TONES, VERDICT_TONE, chip, esc, mark_numbers,  # noqa: E402
                                       page_header, page_setup, section, sidebar, status_box)
@@ -95,10 +96,34 @@ def get_service(online: bool):
 
 
 def hits_to_evidences(pipeline, question: str) -> list[dict]:
-    """AI 호출 없이 검색만 해서 근거를 만든다 (직접 작성 모드). v1 Answer 와 같은 Evidence 형식."""
+    """AI 호출 없이 검색만 해서 근거를 만든다 (직접 작성 모드). v1 Answer 와 같은 Evidence 형식.
+
+    v2-C 가 꺼져 있으면(기본값) 하나은행 근거만 — 기존 동작 그대로.
+    켜져 있으면 규칙 라우터로 경로를 정한다: PRODUCT → 하나은행 근거(기존과 같음) /
+    GENERAL → 교육 근거(없으면 하나은행 근거) / MIXED → 하나은행 근거 + 교육 근거 (출처 구분 유지).
+    """
     from finguide_rag.generation.generator import Evidence
-    hits = pipeline.retriever.search(question, top_k=pipeline.top_k)
-    return [asdict(Evidence.from_hit(h, i)) for i, h in enumerate(hits[:pipeline.evidence_n], 1)]
+
+    def product_evs():
+        hits = pipeline.retriever.search(question, top_k=pipeline.top_k)
+        return [asdict(Evidence.from_hit(h, i)) for i, h in enumerate(hits[:pipeline.evidence_n], 1)]
+
+    comps = vs.get_c_components(ROOT, pipeline)
+    if comps is None:
+        return product_evs()
+    from finguide_rag.routing.c_pipeline import EduEvidence
+    router, edu = comps
+    route = router.route(question).route.value
+
+    def edu_evs():
+        hits = edu.retriever.search(question, top_k=edu.top_k)
+        return [asdict(EduEvidence.from_hit(h, i)) for i, h in enumerate(hits[:edu.evidence_n], 1)]
+
+    if route == "PRODUCT":
+        return product_evs()
+    if route == "GENERAL":
+        return edu_evs() or product_evs()
+    return product_evs() + edu_evs()
 
 
 # ---------------------------------------------------------------------------
@@ -287,6 +312,7 @@ def do_verify(offline: bool, question: str, draft: str, mode: str) -> None:
             svc = get_service(online=not offline)
             res = svc.run(question.strip(), draft.strip(), evs, max_calls=0 if offline else left)
             rec.result = res
+            rec.scope = vs.run_scope_check(res.verify, evs)   # v2-C 출처 검사 — 교육 근거 없으면 [] (기존과 같음)
             SS["v2_calls_used"] += res.api_calls
         except Exception as exc:  # noqa: BLE001
             rec.error = f"{type(exc).__name__}: {exc}\n\n" + traceback.format_exc()[-1500:]
@@ -405,6 +431,7 @@ def render_summary_bar(rec: vv.RunRecord) -> None:
             f'<span class="dot">·</span><span class="k2">근거</span>{len(rec.evidences)}건'
             f'<span class="dot">·</span><span class="k2">검증</span>#{rec.run_id} {esc(rec.created)}</div>'
             f'<div class="m"><span class="k">검증 상태</span>{chip(mv.label, mv.tone)}{chip(bv.label, bv.tone)}'
+            f'{chip("출처 확인 필요 (v2-C)", "warn") if vv.scope_blocking(rec) else ""}'
             f'<span class="ws-hint">{esc(calls)}{" · 오프라인 모드" if rec.mode == "offline" else ""}</span></div>'
             f'<details><summary>직원 초안 보기</summary><div class="full">{esc(rec.draft)}</div></details></div>',
             unsafe_allow_html=True)
@@ -422,15 +449,21 @@ def render_summary_bar(rec: vv.RunRecord) -> None:
 class EvidenceRefs:
     """근거 문장에 '근거 1, 2…' 번호를 붙이고, 이미 길게 보여 준 문장은 번호 참조로만 다시 보인다 (claim↔근거 연결은 유지)."""
 
-    def __init__(self):
+    def __init__(self, evidences: list[dict] | None = None):
         self.ids: dict[tuple[str, str], int] = {}
         self.shown: set[int] = set()
+        # 교육 근거의 메타데이터(기관·자료명·기준일·최신성)는 검색 근거 목록에서 chunk_id 로 찾는다
+        self.edu_meta = {e.get("chunk_id"): e for e in evidences or [] if vs.source_type_of(e) == "edu"}
 
     def html(self, e: dict, ref_text: str, full_again: bool = False) -> str:
         key = (e["doc"], e["quote"])
         n = self.ids.setdefault(key, len(self.ids) + 1)
-        src = (f'<div class="src"><b>근거 {n}</b> · {esc(e["doc"])}'
-               f'{(" · " + esc(e["doc_type"])) if e["doc_type"] else ""}{"" if e["is_latest"] else " · 구버전"}</div>')
+        if str(e.get("chunk_id", "")).startswith("edu_"):
+            src = vs.edu_source_html(self.edu_meta.get(e.get("chunk_id"), {"chunk_id": e.get("chunk_id")}),
+                                     label=f"근거 {n}")
+        else:
+            src = (f'<div class="src"><b>근거 {n}</b> · {esc(e["doc"])}'
+                   f'{(" · " + esc(e["doc_type"])) if e["doc_type"] else ""}{"" if e["is_latest"] else " · 구버전"}</div>')
         if n in self.shown and not full_again:
             short = e["quote"] if len(e["quote"]) <= 40 else e["quote"][:40] + "…"
             return f'<div class="ws-quote ref">{src}위와 같은 근거 문장 — “{esc(short)}”</div>'
@@ -483,6 +516,24 @@ def key_problems(rows: list[vv.ClaimRow]) -> str:
     return " · ".join(f"{k} {v}건" for k, v in c.most_common())
 
 
+def render_scope_notice(rec: vv.RunRecord) -> None:
+    """v2-C 출처 검사 요약. 교육 근거가 없으면(기존 입력) 아무것도 그리지 않는다."""
+    n_prod, n_edu = vs.source_counts(rec.evidences)
+    if not n_edu:
+        return
+    checks = [s for s in rec.scope if s.get("status") == "CHECK"]
+    head = f"근거 출처: 하나은행 상품 문서 {n_prod}건 · 일반 금융교육 자료 {n_edu}건"
+    if checks:
+        items = "".join(f"<li><b>{esc(s['claim_id'])}</b> (A {esc(s.get('a_verdict') or '-')}) — "
+                        f"{esc(s.get('detail', ''))}</li>" for s in checks)
+        st.markdown(f'<div class="ws-empty"><b>{esc(head)}</b><br>출처 확인 필요 {len(checks)}건 '
+                    f'(A 판정과 별도로 표시 · 복사 게이트는 더 엄격한 쪽을 따름)<ul>{items}</ul></div>',
+                    unsafe_allow_html=True)
+    else:
+        st.markdown(f'<div class="ws-empty"><b>{esc(head)}</b><br>교육 자료는 일반 개념 설명용이며 '
+                    f'상품 조건의 근거가 아닙니다.</div>', unsafe_allow_html=True)
+
+
 def render_review(rec: vv.RunRecord) -> None:
     res = rec.result
     f = res.verify.final
@@ -501,8 +552,9 @@ def render_review(rec: vv.RunRecord) -> None:
                   f'{s.get("PROHIBITED", 0)}</div></div>', unsafe_allow_html=True)
     for n in res.notes:
         st.warning(vv.display_note(n, rec.mode, res.blocked_calls))
+    render_scope_notice(rec)
 
-    refs = EvidenceRefs()
+    refs = EvidenceRefs(rec.evidences)
     if issues:
         st.markdown(f'<div class="ws-sub">먼저 확인할 문장 {len(issues)}개</div>', unsafe_allow_html=True)
         for r in issues:
@@ -516,6 +568,10 @@ def render_review(rec: vv.RunRecord) -> None:
         if not rec.evidences:
             st.caption("검색된 근거가 없습니다.")
         for e in rec.evidences:
+            if vs.source_type_of(e) == "edu":
+                st.markdown(f'<div class="ws-quote">{vs.edu_source_html(e)}<div class="src">{esc(e.get("chunk_id", ""))}</div>'
+                            f'{esc(v1.truncate_text(e.get("text", ""), 900))}</div>', unsafe_allow_html=True)
+                continue
             st.markdown(f'<div class="ws-quote"><div class="src">{esc(e.get("citation") or e.get("chunk_id"))} · '
                         f'{esc(e.get("doc_type", ""))}{"" if e.get("is_latest", True) else " · 구버전"} · '
                         f'{esc(e.get("chunk_id", ""))}</div>{esc(v1.truncate_text(e.get("text", ""), 900))}</div>',
@@ -527,6 +583,10 @@ def render_review(rec: vv.RunRecord) -> None:
             st.markdown(f"- 역검증 {n}차: **{status}** " + (", ".join(f"`{c}`" for c, _, _ in pr) or ""))
         if f.staff_warnings:
             st.markdown("**직원 주의사항 (엔진 문구)**\n" + "\n".join(f"- {w}" for w in f.staff_warnings))
+        if rec.scope:
+            st.markdown("**v2-C 출처 검사 (A 판정과 별도)**\n" + "\n".join(
+                f"- `{s['claim_id']}` A {s.get('a_verdict') or '-'} · 출처 {s['status']}"
+                + (f" `{s['code']}`" if s.get("code") else "") for s in rec.scope))
         st.caption("수치 표시: 초록 실선 = 근거에도 있는 수치 · 빨강 점선 = 근거에서 찾지 못한 수치 (대조 보조용, 판정에 쓰지 않음)")
         st.caption(f"실행 #{rec.run_id} · 입력 지문 {rec.fingerprint} · prompt {res.verify.prompt_hash or '-'} · "
                    f"AI 호출 {res.api_calls} · 상한으로 막힌 단계 {res.blocked_calls}")
@@ -628,9 +688,14 @@ def render_next_actions(rec: vv.RunRecord, gate: vv.Gate) -> None:
     res = rec.result
     out = res.simplify
     final = res.verify.final.final.value
+    scope_block = vv.scope_blocking(rec)
     if final == "PROHIBITED":
         title, tone = "⛔ 고객 안내 전 초안 수정 필요", "bad"
         why = "초안에 근거와 다른 문장이 있어 고객용 문구를 쓸 수 없습니다."
+    elif scope_block:
+        title, tone = "⚠️ 출처 확인 필요 — 고객 안내 전 확인", "warn"
+        why = ("일반 금융교육 자료만으로 뒷받침된 상품 조건이나, 기준일 이후 바뀌었을 수 있는 수치가 "
+               "고객 문구에 들어 있어 복사를 막았습니다.")
     elif out.status is not None and out.status.value == "BLOCK":
         title, tone = "⛔ 고객 안내문 차단", "bad"
         why = "쉬운 설명이 원문 뜻을 그대로 담았는지 확인하지 못해 고객용 문구를 만들지 않았습니다."
@@ -642,8 +707,15 @@ def render_next_actions(rec: vv.RunRecord, gate: vv.Gate) -> None:
     if out.status is not None and out.status.value == "BLOCK":
         items = "".join(f"<li><b>{esc(ko)}</b>{(' — ' + esc(d)) if d else ''}</li>" for _, ko, d in vv.block_reasons(out))
         reasons = f'<div class="lab">차단 사유</div><ul>{items or "<li>사유 기록 없음</li>"}</ul>'
+    if scope_block:
+        items = "".join(f"<li><b>{esc(s['claim_id'])}</b> — {esc(s.get('detail', ''))}</li>" for s in scope_block)
+        reasons = f'<div class="lab">출처 확인 필요 문장</div><ul>{items}</ul>'
     blocked = out.status is not None and out.status.value == "BLOCK"
-    if blocked:      # 초안 문장은 모두 근거와 일치했지만 쉬운 설명이 막힌 경우 — 왼쪽에 '먼저 확인할 문장'이 없을 수 있다
+    if scope_block and final != "PROHIBITED":
+        steps = ("<li>위 문장을 <b>하나은행 상품 문서</b> 또는 <b>최신 공식 자료</b>로 확인합니다.</li>"
+                 "<li>교육 자료는 일반 개념 설명용입니다. 상품 조건의 근거로 쓰지 마세요.</li>"
+                 "<li><b>초안 수정</b>으로 고친 뒤 <b>답변 검증 및 쉬운 설명 생성</b>을 다시 누릅니다.</li>")
+    elif blocked:      # 초안 문장은 모두 근거와 일치했지만 쉬운 설명이 막힌 경우 — 왼쪽에 '먼저 확인할 문장'이 없을 수 있다
         steps = ("<li>위 <b>차단 사유</b>를 확인합니다.</li>"
                  "<li>아래 <b>근거 일치 문장 원문</b>으로 직원이 직접 안내 여부를 판단하거나,</li>"
                  "<li>초안을 근거 원문 표현에 가깝게 <b>초안 수정</b>한 뒤 <b>답변 검증 및 쉬운 설명 생성</b>을 다시 누릅니다.</li>")

@@ -65,12 +65,98 @@ SCENARIOS = {
 }
 
 
+# ---------------------------------------------------------------------------
+# v2-C (U8) 합성 교육 근거 시나리오 — 실제 기관 자료가 아니다 (개발·테스트용 합성 문장)
+# ---------------------------------------------------------------------------
+
+Q_GEN = "고정금리와 변동금리의 차이는 무엇인가요?"            # 규칙 라우터 → GENERAL
+Q_MIX = "변동금리란 무엇이고, 이 대출은 변동금리인가요?"          # 규칙 라우터 → MIXED
+E1_TXT = "고정금리는 대출 기간 동안 약정한 금리가 바뀌지 않는 방식입니다."
+E2_TXT = "변동금리는 시장금리에 따라 주기적으로 바뀌는 방식입니다."
+EN_TXT = "합성 예시 보호 한도는 1인당 1,234만원입니다."
+EDU_META = {"source_org": "합성기관(개발용)", "document_title": "합성 금융교육 교재 (개발용, 실제 자료 아님)",
+            "edition": "테스트판", "as_of_date": "2021", "synthetic": True}
+
+
+def edu_evidence(cid="edu_fx_c0001", text=f"{E1_TXT} {E2_TXT}", currency="outdated_possible", **over) -> dict:
+    """화면 근거 dict (EduEvidence asdict 와 같은 키)."""
+    d = {"rank": 1, "chunk_id": cid, "text": text, "citation": "합성기관(개발용) 「합성 금융교육 교재」 1장",
+         "doc_display_name": EDU_META["document_title"], "doc_type": "교육자료", "section": "1장",
+         "effective_date": "2021", "score": 1.0, "is_latest": True, "source_type": "edu",
+         "source_org": EDU_META["source_org"], "document_title": EDU_META["document_title"],
+         "as_of_date": EDU_META["as_of_date"], "currency_status": currency,
+         "contains_numbers": any(ch.isdigit() for ch in text), "injection_flag": False,
+         "edition": EDU_META["edition"], "synthetic": True}
+    d.update(over)
+    return d
+
+
+D_EDU_GEN = f"{E1_TXT} {E2_TXT}"                              # 일반 개념 → 출처 검사 PASS
+D_EDU_PROD = "예시 정기예금은 만기까지 금리가 바뀌지 않습니다."     # 상품 조건 + 교육 근거만 → 출처 CHECK
+D_EDU_NUM = EN_TXT                                            # 숫자 있는 일반 설명 → 기준일 확인
+D_MIX = f"{S1} {E2_TXT}"                                      # 하나은행 근거(E1) + 교육 근거(E3)
+
+
+def _one(text, product=None, event=None, cond="일반 설명"):
+    return {"text": text, "product": product, "event": event, "conditions": [cond], "needs_customer_data": False}
+
+
+def _ok(*pairs):
+    return {"results": [{"claim_id": c, "evidence_ids": e, "code": "SUPPORTED", "missing_conditions": [], "fix": None}
+                        for c, e in pairs]}
+
+
+def _simple(*items):
+    return {"core": [{"text": t, "claim_ids": [c]} for c, t in items],
+            "conditions": [{"text": t, "claim_ids": [c], "condition_ids": [f"k{i}"]} for i, (c, t) in enumerate(items, 1)]}
+
+
+SCENARIOS.update({
+    "edu_general": {"draft": D_EDU_GEN, "extract": [_one(E1_TXT), _one(E2_TXT)], "align": _ok(("c1", ["E1"]), ("c2", ["E2"])),
+                    "simplify": _simple(("c1", E1_TXT), ("c2", E2_TXT)), "fix": _simple(("c1", E1_TXT), ("c2", E2_TXT))},
+    "edu_product": {"draft": D_EDU_PROD, "extract": [_one(D_EDU_PROD, product="예시 정기예금", event="만기", cond="만기까지")],
+                    "align": _ok(("c1", ["E1"])), "simplify": _simple(("c1", D_EDU_PROD)), "fix": _simple(("c1", D_EDU_PROD))},
+    "edu_numeric": {"draft": D_EDU_NUM, "extract": [_one(EN_TXT)], "align": _ok(("c1", ["E1"])),
+                    "simplify": _simple(("c1", EN_TXT)), "fix": _simple(("c1", EN_TXT))},
+    "mixed": {"draft": D_MIX, "extract": [_claim(S1, "만기 전에 해지하면"), _one(E2_TXT)],
+              "align": _ok(("c1", ["E1"]), ("c2", ["E3"])),
+              "simplify": _simple(("c1", S1), ("c2", E2_TXT)), "fix": _simple(("c1", S1), ("c2", E2_TXT))},
+})
+
+
+class FakeEdu:
+    """교육 경로 대역: 검색만 흉내 낸다. evidences 를 바꾸면 다른 교육 근거가 나온다."""
+
+    top_k, evidence_n = 5, 3
+
+    def __init__(self, evidences=None):
+        self.evidences = evidences if evidences is not None else [edu_evidence()]
+        self.searches = 0
+        self.fail = False
+        self.retriever = SimpleNamespace(search=self.search)
+
+    def search(self, question, top_k=5):
+        self.searches += 1
+        if self.fail:
+            raise ConnectionError("fake edu search failure")
+        return [SimpleNamespace(chunk_id=e["chunk_id"], score=e.get("score", 1.0), dense_score=0.9,
+                                meta={**e, "location": e.get("section", "")}) for e in self.evidences]
+
+
 def scenario_of(user: str) -> dict:
     """초안 문장으로 시나리오를 고른다 (같은 초안을 쓰는 pass/fix/block 은 FakeClient.mode 로 구분)."""
     if S2_WRONG in user:
         return SCENARIOS["prohibited"]
     if S2_NOEV in user:
         return SCENARIOS["check"]
+    if D_EDU_PROD in user:
+        return SCENARIOS["edu_product"]
+    if EN_TXT in user:
+        return SCENARIOS["edu_numeric"]
+    if S1 in user and E2_TXT in user and E1_TXT not in user:
+        return SCENARIOS["mixed"]
+    if E1_TXT in user and E2_TXT in user:
+        return SCENARIOS["edu_general"]
     return None
 
 

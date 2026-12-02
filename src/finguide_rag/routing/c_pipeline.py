@@ -118,6 +118,8 @@ class EduEvidence(Evidence):
     currency_status: str = CurrencyStatus.OUTDATED_POSSIBLE.value
     contains_numbers: bool = False
     injection_flag: bool = False
+    edition: str = ""             # 판·버전 (메타데이터에 없으면 빈칸 — 추측하지 않음)
+    synthetic: bool = False       # 개발용 합성 fixture 여부 (화면에 '실제 기관 자료 아님' 표시)
 
     @classmethod
     def from_hit(cls, hit, rank: int) -> "EduEvidence":
@@ -138,6 +140,8 @@ class EduEvidence(Evidence):
             currency_status=m.get("currency_status", CurrencyStatus.OUTDATED_POSSIBLE.value),
             contains_numbers=bool(m.get("contains_numbers", False)),
             injection_flag=bool(m.get("injection_flag", False)),
+            edition=m.get("edition", ""),
+            synthetic=bool(m.get("synthetic", False)),
         )
 
     def needs_as_of_notice(self) -> bool:
@@ -177,8 +181,10 @@ def as_of_notice(evs: list[EduEvidence]) -> str | None:
 # ==================================================================
 
 
-def chunk_meta(chunk: EduChunk, source_org: str, document_title: str) -> dict:
+def chunk_meta(chunk: EduChunk, source_org: str, document_title: str,
+               edition: str = "", synthetic: bool = False) -> dict:
     return {
+        "edition": edition, "synthetic": synthetic,
         "chunk_id": chunk.chunk_id, "doc_id": chunk.document_id, "text": chunk.text_norm,
         "location": chunk.location, "topic": chunk.topic, "scope": chunk.scope,
         "currency_status": chunk.currency_status, "as_of_date": chunk.as_of_date,
@@ -191,7 +197,7 @@ def chunk_meta(chunk: EduChunk, source_org: str, document_title: str) -> dict:
     }
 
 
-def build_edu_index(chunks: list[EduChunk], doc_info: dict[str, tuple[str, str]],
+def build_edu_index(chunks: list[EduChunk], doc_info: dict[str, tuple],
                     embedder, faiss_dir: Path, bm25_dir: Path,
                     project_root: Path, fixture: bool) -> None:
     """교육 인덱스를 만든다.
@@ -212,7 +218,11 @@ def build_edu_index(chunks: list[EduChunk], doc_info: dict[str, tuple[str, str]]
     if bad:
         raise ValueError(f"교육 청크 ID 는 edu_ 로 시작해야 합니다: {bad[:3]}")
 
+    # doc_info[document_id] = (기관, 자료명[, 판·버전[, 합성 여부]])
     metas = [chunk_meta(c, *doc_info[c.document_id]) for c in chunks]
+    if fixture:
+        for m in metas:
+            m["synthetic"] = True     # fixture 는 항상 합성 표시
     vecs = embedder.encode_passages([c.text_norm for c in chunks], show_progress=False)
     spec = getattr(embedder, "spec", None)
     store = FaissStore(dim=vecs.shape[1], model_key=getattr(spec, "key", ""))
