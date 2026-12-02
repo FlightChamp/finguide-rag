@@ -208,7 +208,7 @@ def has(at, kind: str, key: str) -> bool:
 
 def in_review(at) -> bool:
     """검토 모드 = 입력 칸 없음 + 입력 요약 바 + '초안 수정' 버튼."""
-    return not has(at, "text_area", "v2_draft_input") and has(at, "button", "v2_edit") and "검증 대상 초안" in md(at)
+    return not has(at, "text_area", "v2_draft_input") and has(at, "button", "v2_edit") and "초안 출처" in md(at)
 
 
 def open_edit(at):
@@ -282,7 +282,7 @@ def _():
     no_exc(at)
     rec = cur(at)
     assert rec.result.verify.final.final.value == "PARTIAL"
-    assert "영업점" not in (rec.customer_text or "") and "직원 확인 필요 1개" in md(at)
+    assert "영업점" not in (rec.customer_text or "") and "추가 확인 필요 1개" in md(at)
     at.checkbox(key=rec.confirm_key).check().run()
     assert copy_open(at)
 
@@ -295,10 +295,12 @@ def _():
     no_exc(at)
     rec = cur(at)
     assert rec.result.verify.final.final.value == "PROHIBITED" and "사용 금지 문장 발견" in md(at)
-    for t in ("확인된 문제", "수치 불일치", "직원 초안의 해당 문장", "대응하는 근거 문장", "다시 검증", "초안 수정 전 사용 불가"):
+    for t in ("핵심 문제", "확인된 문제", "수치 불일치", "직원 초안의 해당 문장", "대응하는 근거 문장", "다시 검증",
+              "고객 안내 전 초안 수정 필요", "다음 할 일", "안내 금지 1개"):
         assert t in md(at), t
-    assert not has(at, "checkbox", rec.confirm_key) and not copy_open(at), "PROHIBITED 인데 확인·복사가 열림"
-    at.button(key="v2_edit2").click().run()
+    assert not has(at, "checkbox", rec.confirm_key) and not has(at, "checkbox", "v2_confirm_unavailable"), "확인 체크박스가 그려짐"
+    assert not copy_open(at) and "꼭 확인하세요" not in md(at), "PROHIBITED 인데 고객 문구·복사가 보임"
+    at.button(key="v2_edit_issue").click().run()
     assert has(at, "text_area", "v2_draft_input"), "수정 경로(작성 모드)가 열리지 않음"
 
 
@@ -309,7 +311,7 @@ def _():
     at = fill_and_run(new_app("block"), F.SCENARIOS["block"]["draft"])
     no_exc(at)
     rec = cur(at)
-    assert "고객 안내문 차단" in md(at) and "차단 사유" in md(at) and "직원 내부 검토용" in md(at)
+    assert "고객 안내문 차단" in md(at) and "차단 사유" in md(at) and "직원 내부 검토용" in md(at) and "다음 할 일" in md(at)
     assert not has(at, "checkbox", rec.confirm_key) and not copy_open(at)
 
 
@@ -526,9 +528,11 @@ def _():
     if not ST:
         return "SKIP"
     at = fill_and_run(new_app("pass"), F.SCENARIOS["pass"]["draft"])
+    assert at.button(key="v2_new").label == "비우고 새 상담 시작", "결과가 있는데 확인 없이 바로 비우는 버튼"
     at.button(key="v2_new").click().run()
     no_exc(at)
     assert at.text_input(key="v2_question_input").value == "" and at.text_area(key="v2_draft_input").value == ""
+    # (위 클릭은 '새 상담' 확인 창 안의 '비우고 새 상담 시작' 버튼 — 결과가 있을 때는 한 번 더 묻는다)
     assert "AI 근거 · 검증" not in md(at) and len(at.session_state["v2_runs"]) == 1
     assert any("새 상담을 시작했습니다" in t.value for t in at.toast), "새 상담 알림(토스트) 없음"
     at2 = new_app("pass")
@@ -543,7 +547,7 @@ def _():
     at.sidebar.checkbox(key="v2_offline").check().run()
     at = fill_and_run(at, F.SCENARIOS["pass"]["draft"] + " " + "약관에 따라 달라질 수 있습니다. " * 40)
     no_exc(at)
-    assert "오프라인 모드" in md(at) and "초안 전문 보기" in md(at)
+    assert "오프라인 모드" in md(at) and "직원 초안 보기" in md(at)
 
 
 @case("S16 검증 기록 화면: 요약 표 + 선택한 건만 상세, 감사 기록 아님 명시, 복사 없음")

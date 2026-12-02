@@ -33,7 +33,7 @@ CSS = f"""
   .block-container {{ max-width: 1640px; padding-top: 1.6rem; padding-left: 2.2rem; padding-right: 2.2rem; }}
   @media (max-width: 760px) {{ .block-container {{ padding-left: 1rem; padding-right: 1rem; }} }}
 
-  /* ── 글자 크기 체계: 제목 26 · 구역 19 · 본문·고객 안내문 15 · 보조 13 이상 (px) ── */
+  /* ── 글자 크기 체계: 제목 26 · 구역 19 · 본문 15 · 고객 안내문 16 · 보조 13 이상 (px) ── */
   .ws-head {{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap;
              padding-bottom:4px; }}
   .ws-head .eyebrow {{ font-size:13px; font-weight:600; letter-spacing:0.03em; color:{MUTED} !important; }}
@@ -88,8 +88,8 @@ CSS = f"""
   .ws-doc .doc-h {{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;
                    margin-bottom:16px; }}
   .ws-doc .doc-t {{ font-size:19px; font-weight:700; color:{DEEP} !important; }}
-  .ws-doc .body p {{ font-size:15px !important; line-height:1.6 !important; color:{INK} !important; margin:0 0 12px 0 !important; }}
-  .ws-doc .body li {{ font-size:15px !important; line-height:1.6 !important; color:{INK} !important; margin-bottom:6px; }}
+  .ws-doc .body p {{ font-size:16px !important; line-height:1.6 !important; color:{INK} !important; margin:0 0 12px 0 !important; }}
+  .ws-doc .body li {{ font-size:16px !important; line-height:1.6 !important; color:{INK} !important; margin-bottom:6px; }}
   .ws-doc .body ul {{ margin:0 0 0 1.2rem; padding:0; }}
   .ws-doc .conds {{ margin-top:12px; background:#F8FAFC; border:1px solid {LINE}; border-radius:8px; padding:14px 18px; }}
   .ws-doc .conds .h {{ font-weight:700; color:{DEEP} !important; font-size:15px; margin-bottom:6px; }}
@@ -141,7 +141,8 @@ CSS = f"""
   .ws-table td {{ padding:9px 12px; border-bottom:1px solid {LINE}; color:{INK} !important; vertical-align:top; }}
   .ws-table tr:last-child td {{ border-bottom:0; }}
 
-  .ws-side-note {{ font-size:13.5px; color:{MUTED} !important; line-height:1.55; }}
+  .ws-side-note {{ font-size:13.5px; color:#C9D6E3 !important; line-height:1.55; }}   /* 남색 사이드바 위: 대비 약 9:1 */
+  .ws-side-note b {{ color:#FFFFFF !important; }}
 
   /* ── primary 버튼 ─────────────────────────────────────────── */
   .stButton > button[kind="primary"] {{ background:{DEEP} !important; border-color:{DEEP} !important; }}
@@ -189,6 +190,57 @@ CSS = f"""
   .st-key-v2_gen_btn button:disabled {{ background:#F4F6F9 !important; border-color:{LINE} !important; opacity:1; }}
   .st-key-v2_gen_btn button:disabled p, .st-key-v2_gen_btn button:disabled span {{ color:#9AA5B4 !important; }}
   .st-key-v2_undo_btn button p, .st-key-v2_undo_btn button span {{ color:{NAVY} !important; font-size:14px !important; }}
+  /* ── 2026-11-11 최종 정리: 간격 단위(8·12·16·24·32px) · 상태 3단계 · 포커스 표시 ─────────────── */
+  :root {{ --sp-1:8px; --sp-2:12px; --sp-3:16px; --sp-4:24px; --sp-5:32px; }}
+  .ws-sec, .ws-panel-t {{ margin-top: var(--sp-4) !important; margin-bottom: var(--sp-2) !important; }}
+  .ws-prog {{ margin: var(--sp-1) 0 var(--sp-3) 0 !important; }}
+  .ws-bar {{ padding: var(--sp-3) var(--sp-4) !important; }}
+  .ws-bar .m {{ margin-top: 6px !important; }}
+  .ws-bar .dot {{ margin: 0 var(--sp-1); color:#94A3B8 !important; }}
+  .ws-bar .k2 {{ font-size:13px; font-weight:600; color:{MUTED} !important; margin-right:6px; }}
+  .ws-bar .ws-chip {{ margin-bottom:0; }}
+  .ws-verdict {{ padding: var(--sp-3) var(--sp-4) !important; }}
+  .ws-verdict .l {{ display:block; font-size:18px; font-weight:700; }}
+  .ws-verdict .p {{ font-size:15px; color:{INK} !important; margin-top:6px; line-height:1.5; }}
+  .ws-verdict .c {{ display:block; margin-top:var(--sp-1); }}
+  .ws-issue {{ padding: var(--sp-3) var(--sp-4) !important; margin-bottom: var(--sp-2) !important; }}
+  .ws-issue .cmp2 {{ display:grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--sp-2); margin-top: 4px; }}
+  .ws-quote.ref {{ color:{MUTED} !important; font-size:14px; }}
+  .ws-doc {{ padding: var(--sp-4) !important; box-shadow:none !important; }}
+  .ws-doc .body p {{ margin: 0 0 var(--sp-2) 0 !important; }}
+  .ws-state {{ font-size:13px; font-weight:600; color:#15803D !important; background:#F3FAF5; border:1px solid #CFE8D7;
+              border-radius:6px; padding:2px 9px; white-space:nowrap; }}
+  .ws-doc .conds {{ background:#F8FAFC !important; border:1px solid {LINE} !important; }}
+  .ws-doc .conds .ic {{ display:inline-flex; width:18px; height:18px; border-radius:50%; background:#E2E8F0; color:{NAVY} !important;
+                       font-size:12px; font-weight:700; align-items:center; justify-content:center; margin-right:6px; }}
+  .ws-doc .conds .tag {{ font-size:12.5px; font-weight:600; color:{MUTED} !important; border:1px solid {LINE}; border-radius:5px;
+                        padding:0 6px; margin-left:6px; }}
+  .ws-tier {{ border:1px solid; border-radius:10px; padding: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-2); }}
+  .ws-tier .h {{ font-weight:700; font-size:15px; margin-bottom:4px; }}
+  .ws-tier .row {{ font-size:15px; line-height:1.55; color:{INK} !important; padding:4px 0; }}
+  .ws-tier .sub, .ws-next-card .sub {{ font-size:13.5px; color:#475569 !important; margin-top:6px; }}
+  .ws-next-card {{ background:{SURFACE}; border:1px solid; border-radius:12px; padding: var(--sp-4); margin-bottom: var(--sp-2); }}
+  .ws-next-card .h {{ font-size:18px; font-weight:700; margin-bottom: var(--sp-1); }}
+  .ws-next-card .why {{ font-size:15px; color:{INK} !important; line-height:1.6; }}
+  .ws-next-card .lab {{ font-size:13px; font-weight:700; color:#475569 !important; margin: var(--sp-2) 0 4px 0; }}
+  .ws-next-card ol, .ws-next-card ul {{ margin:0 0 0 1.2rem; padding:0; }}
+  .ws-next-card li {{ font-size:15px; line-height:1.6; color:{INK} !important; }}
+  .ws-pop {{ font-size:14.5px; line-height:1.55; color:{INK} !important; margin-bottom: var(--sp-1); }}
+  /* 키보드 포커스: 버튼·요약 펼치기·입력에 분명한 테두리 */
+  .stApp button:focus-visible, .stApp summary:focus-visible, .stApp [role="checkbox"]:focus-visible {{
+      outline: 3px solid #2563EB !important; outline-offset: 2px !important; }}
+  .stApp details > summary {{ min-height: 32px; }}      /* 클릭 영역 확보 (배치는 바꾸지 않음) */
+  /* ── 검토 화면 세로 길이 줄이기: 요약 카드 안 '직원 초안 보기'는 글자 링크처럼, 확인 영역 안 펼치기 간격 축소 ── */
+  .ws-bar details {{ border:0 !important; box-shadow:none !important; background:transparent !important;
+                    margin: 6px 0 0 0 !important; border-radius:0 !important; }}
+  .ws-bar details > summary {{ padding: 2px 0 !important; min-height: 28px; background:transparent !important; }}
+  .ws-bar details > summary, .ws-bar details > summary * {{ font-size:13.5px !important; color:{NAVY} !important; }}
+  .ws-final-t {{ font-size:18px; font-weight:700; color:{DEEP} !important; margin: 0 0 4px 0; }}
+  .st-key-v2_final details {{ margin-bottom: 0 !important; }}
+  .st-key-v2_final {{ gap: var(--sp-2) !important; padding-top: var(--sp-3) !important; }}
+  .ws-verdict {{ margin-top: var(--sp-3) !important; }}
+  .ws-doc {{ margin-top: var(--sp-3) !important; }}
+  .ws-next-card {{ margin-top: var(--sp-3) !important; }}
 </style>
 """
 
