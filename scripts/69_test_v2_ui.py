@@ -622,6 +622,90 @@ def _():
     blk = fill_and_run(new_app("block"), F.SCENARIOS["block"]["draft"])
     assert '<span class="s skip"><span class="n">3</span>직원 확인 · 복사 (해당 없음)' in md(blk)
 
+# ---------------------------------------------------------------------------
+# U6 회귀 (2026-12-02 수동 QA): 온라인·오프라인 서비스가 따로 만들어져도 같은 캐시를 본다
+# ---------------------------------------------------------------------------
+
+def _honor_client():
+    """페이지가 넘긴 client 를 그대로 쓴다 (오프라인 = client 없음). 기본 _patch 는 늘 가짜 client 를 넣어
+    온라인·오프라인 서비스 인스턴스 차이를 재현하지 못한다."""
+    from finguide_rag.verification.service import V2Service
+    V2Service.build = classmethod(lambda cls, root, client=None, cache_path=None: HOLDER["orig_build"](
+        cls, root, client=HOLDER["client"] if client is not None else None, cache_path=HOLDER["cache"]))
+
+
+def _same_process_session():
+    """새 브라우저 세션 흉내. st.cache_resource 는 지우지 않는다 (실제 Streamlit 프로세스와 같음)."""
+    from streamlit.testing.v1 import AppTest
+    at = AppTest.from_file(PAGE, default_timeout=60)
+    at.run()
+    return at
+
+
+def _cache_size(path: Path) -> int:
+    import json
+    return len(json.loads(path.read_text(encoding="utf-8"))) if path.exists() else 0
+
+
+UNSEEN_Q = "폰뱅킹 이용 시간을 알려주세요."
+
+
+@case("S24 U6: 오프라인 서비스가 먼저 만들어진 뒤 온라인 검증 → 오프라인 같은 입력 = 저장 결과 재사용 (호출 0 · 상한 경고 없음 · 디스크 캐시 보존)")
+def _():
+    if not ST:
+        return "SKIP"
+    cache = Path(tempfile.mkdtemp()) / "u6.json"
+    at = new_app("pass", cache=cache)
+    _honor_client()
+    at.sidebar.checkbox(key="v2_offline").check().run()          # 1) 오프라인 인스턴스가 먼저 생김 (빈 캐시)
+    fill_and_run(at, "아무 초안입니다.", question=UNSEEN_Q)
+    no_exc(at)
+    assert HOLDER["client"].n == 0
+    on = fill_and_run(_same_process_session(), F.SCENARIOS["pass"]["draft"])   # 2) 온라인 T1
+    no_exc(on)
+    on_rec, n_online = cur(on), HOLDER["client"].n
+    assert n_online > 0 and on_rec.customer_text, "온라인 검증이 정상 결과를 내야 함"
+    size_after_online = _cache_size(cache)
+    off = _same_process_session()                                 # 3) 오프라인, 같은 입력
+    off.sidebar.checkbox(key="v2_offline").check().run()
+    off = fill_and_run(off, F.SCENARIOS["pass"]["draft"])
+    no_exc(off)
+    rec = cur(off)
+    assert HOLDER["client"].n == n_online, "오프라인에서 API 호출 발생"
+    assert rec.mode == "offline" and rec.result.api_calls == 0
+    assert rec.result.blocked_calls == 0 and not rec.result.verify.errors, \
+        (rec.result.blocked_calls, rec.result.verify.errors, rec.result.notes)
+    assert rec.result.verify.final.claims_summary == on_rec.result.verify.final.claims_summary
+    assert rec.customer_text == on_rec.customer_text, "오프라인 재사용 결과가 온라인 결과와 다름"
+    assert "저장된 결과 재사용" in md(off) and not any("상한" in w.value for w in off.warning)
+    assert _cache_size(cache) >= size_after_online, "오프라인 실행 뒤 디스크 캐시가 줄어듦"
+
+
+@case("S25 U7: 오프라인 + 처음 보는 입력 → 확인 필요 · 고객 문구 없음 · 복사 불가 · 호출 0, 경고는 '오프라인 모드' 문구 ('호출 상한' 아님)")
+def _():
+    if not ST:
+        return "SKIP"
+    at = new_app("pass")
+    _honor_client()
+    at.sidebar.checkbox(key="v2_offline").check().run()
+    at = fill_and_run(at, "아무 초안입니다.", question=UNSEEN_Q)
+    no_exc(at)
+    rec = cur(at)
+    assert HOLDER["client"].n == 0 and rec.result.api_calls == 0 and rec.result.blocked_calls > 0
+    assert rec.customer_text is None and not has_final(at)
+    assert not vv.copy_gate(rec, rec.fingerprint, True).can_copy
+    w = " ".join(x.value for x in at.warning)
+    assert "오프라인 모드" in w and "새 AI 호출 0회" in w and "호출 상한" not in w, w
+    assert "LLM 호출 상한" in rec.result.notes[0], "엔진(서비스) 원문 기록은 그대로 둔다"
+
+
+@case("S26 온라인에서 상한 소진(막힌 단계 있음) 경고는 기존 문구 그대로")
+def _():
+    assert vv.display_note("LLM 호출 상한에 닿아 2개 단계를 실행하지 못했습니다. x", "online", 2).startswith("LLM 호출 상한")
+    off = vv.display_note("LLM 호출 상한에 닿아 2개 단계를 실행하지 못했습니다. x", "offline", 2)
+    assert off.startswith("오프라인 모드") and "2개" in off
+    assert vv.display_note("검증 단계 경고: c1:not_substring", "offline", 0) == "검증 단계 경고: c1:not_substring"
+
 
 def main() -> int:
     fails = [r for r in RESULTS if r[1] == "FAIL"]
