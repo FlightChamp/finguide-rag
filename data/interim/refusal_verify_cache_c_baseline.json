@@ -1,0 +1,440 @@
+{
+  "eb7454c5ab59e0cd1663d2a5": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "14세 미만 본인발급 불가 명시",
+    "tokens": 1168
+  },
+  "ae1afeec2d2c53361435b413": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이율 변경 시 적용 시점 명시",
+    "tokens": 1503
+  },
+  "06c3b5061fe4fa414f239c33": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "신분증 지참 및 대리수령 조건 명시",
+    "tokens": 1468
+  },
+  "f715a64ec1703ef14bd4bb4d": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "가입기간과 납입횟수 명확히 제시",
+    "tokens": 1603
+  },
+  "02d22cf89d12a762451d8c0b": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "만기 환율 범위 벗어나면 상·하단 환율 적용",
+    "tokens": 1456
+  },
+  "cfebcd7eb1dd48330b2b1836": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "중도해지 시 6.6% 추징세 안내",
+    "tokens": 1029
+  },
+  "d9f6fd2318ef0b71965bfb5f": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "기기 변경 시 클라우드 이용 안내",
+    "tokens": 1052
+  },
+  "b71ca7f83932f9ff7d96a1e7": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이자율 변경 조건 명시",
+    "tokens": 1385
+  },
+  "09d241d7b464ba60e8832781": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수익률 산출 절차 구체적 제시",
+    "tokens": 1358
+  },
+  "1152b9e9e456e3b121c8f2e3": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "급여 이체 시간 관련 내용 없음",
+    "tokens": 1489
+  },
+  "87b60b981e102ed783da0966": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "운용지시 불가 및 옵트아웃 안내 가능",
+    "tokens": 1413
+  },
+  "efe1f5c212a41163c4a0040e": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "원금 손실 가능성 명시됨",
+    "tokens": 1584
+  },
+  "c7e0008f64ea51ba9f031b7b": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "계좌 조회 제한 방법 구체적 안내",
+    "tokens": 1405
+  },
+  "697ae04ae489d2abb529dfbf": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "기본 로그인 방법 변경 절차 안내",
+    "tokens": 1038
+  },
+  "6699b64063bbeb3dc5510386": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "금리 산출 기준과 방법 제시됨",
+    "tokens": 1528
+  },
+  "3399f75c717f2a57ac0f9231": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "중도해지 절차와 비용 안내 가능",
+    "tokens": 1563
+  },
+  "edd7674ae966e6febc826ace": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "프라임등급 유지조건 명시",
+    "tokens": 1357
+  },
+  "81b4db9d87b40ec13b251da0": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "위험등급과 손실범위 명확",
+    "tokens": 1566
+  },
+  "3214de646e7f00269f51b81d": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "소득증명서류 구체적 안내 있음",
+    "tokens": 2123
+  },
+  "cb442dcb371d2ade6808bcf2": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "원금보장 여부 명확히 안내 가능",
+    "tokens": 1903
+  },
+  "8109c714a719b42f6713553b": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "오류 정정 결과 통지 규정 포함",
+    "tokens": 1072
+  },
+  "1ede9c77fe7fc064d97e3b46": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "설정 절차 구체적 안내 포함",
+    "tokens": 1552
+  },
+  "079310516aa2ec6f1d086384": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "만 14세 이상부터 신청 가능",
+    "tokens": 1247
+  },
+  "d888c64d9ccb2eb7079631d2": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료율과 세금 명확히 제시됨",
+    "tokens": 1491
+  },
+  "5ec9839d00302263b840c4b4": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "송금인에게 알려줄 정보 명시",
+    "tokens": 1534
+  },
+  "f7055d6e1d16d1eb6911e855": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "서비스 중단으로 신규 발급 불가",
+    "tokens": 903
+  },
+  "a2b83542a89dda3c2f648c1f": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "해외 ATM 출금 서비스 구체적 안내",
+    "tokens": 1212
+  },
+  "747d45961bebd16b899e0f6f": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "중도상환해약금율이 공란임",
+    "tokens": 1441
+  },
+  "36ed7bacf06ecab432a1815d": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "연체 시 조치 내용 없음",
+    "tokens": 1053
+  },
+  "a71781f2023f1df97f81ab7f": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료 우대서비스 제공 조건 명시",
+    "tokens": 1177
+  },
+  "f3007391d95c22d8fa84b782": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "환율 변동 영향 구체 설명",
+    "tokens": 1408
+  },
+  "45e18e647b71a23a22a8da68": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "도장·서명 제출은 상계 관련",
+    "tokens": 1279
+  },
+  "7cfa4cd8d6f35f8ed9ad5d91": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "전환 제한 상황 구체적 명시",
+    "tokens": 1390
+  },
+  "507b4de6eccd807be85c6540": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "투자자성향과 위험수용도 안내",
+    "tokens": 1812
+  },
+  "be3a385b9ef2910d85b44002": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이자 출금 기준과 방식 명확",
+    "tokens": 1263
+  },
+  "bca836fc46d4419116d26346": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "송금 취소 불가 명시됨",
+    "tokens": 1469
+  },
+  "70ae11e0a3b599eff4017093": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "상환 순서 내용 없음",
+    "tokens": 1188
+  },
+  "0aa9a0a425343381a7b85893": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "상속주택 이주 시 조건 명시",
+    "tokens": 1558
+  },
+  "49bd4a2e018da3363357ca0b": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료 계산 기준 제시됨",
+    "tokens": 1283
+  },
+  "4442e1223c9879a6459b6e97": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "만 14세 이상만 이용 가능 명시",
+    "tokens": 1464
+  },
+  "58598c6094ea08f1bd8c3ffe": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이용 가능시간 명확히 제시됨",
+    "tokens": 1276
+  },
+  "9bb3aac79d524d19a84bc73e": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "가입방법과 절차 안내 포함",
+    "tokens": 1400
+  },
+  "508631886968bda04c959248": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료 및 절차 구체적 안내 가능",
+    "tokens": 1379
+  },
+  "ef47fa75c7ae8f83bceb6b72": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "1회 출금 표준한도 명시",
+    "tokens": 1423
+  },
+  "14876912ce9a0fdd6160e516": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "잔액조회 가능 여부 명확히 안내",
+    "tokens": 1195
+  },
+  "0cb57b429494d66b79d551cf": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "사기 의심 시 거래 제한 명시",
+    "tokens": 1409
+  },
+  "852ced41932d1dabb3bbbc03": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "무주택확인서 제출 조건 명시",
+    "tokens": 1856
+  },
+  "1e138dee27a4a5e8fdc7eb1c": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "타인 정보 사용 시 계약 해지 가능",
+    "tokens": 1139
+  },
+  "0a01dd7c071a9300b74f6ddd": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "선납 인정회차 산정 기준 명시",
+    "tokens": 1383
+  },
+  "0bfd202234fda49d7012965a": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이체한도 및 절차 안내 포함",
+    "tokens": 1442
+  },
+  "d49fba13ff565dbffc668895": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이자만 납부하는 기간 설명 있음",
+    "tokens": 1332
+  },
+  "0bcb519631b61f5c8779d0a2": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "이체 내역 수정 가능 안내 포함",
+    "tokens": 868
+  },
+  "66c3fb9fa3baddccc3de4c08": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "인지세 부담 비율 명확",
+    "tokens": 1037
+  },
+  "ac08b09ceea013ae8d19fe67": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "합산 자산 초과 시 우대금리 제외 명시",
+    "tokens": 1544
+  },
+  "2810af71952f826a8f4bcb37": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "만 14세 미만 거래 제한 명시",
+    "tokens": 1328
+  },
+  "2bcaf8b4ad5a9faf128c0bfd": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "대출자 유형 불명확",
+    "tokens": 1113
+  },
+  "8f43ffc25f7824d0012340d8": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "자급제폰+안드로이드10 안내 포함",
+    "tokens": 1353
+  },
+  "d6ce0a68c1aee98d7db9e307": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "대출 제한 및 약정 위반 안내 가능",
+    "tokens": 1357
+  },
+  "456966d1c7c080fe02b23446": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "보금자리론 소득조건 명시",
+    "tokens": 1553
+  },
+  "29a713f455ed1760e35722d7": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "내계좌이체는 보안매체 불필요",
+    "tokens": 1153
+  },
+  "8180c5fb3b0fa8c00c5d615e": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "특정 제휴사 환율 적용 방식 명시",
+    "tokens": 1327
+  },
+  "64424d8dbe5cb04eb5c5c082": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료율과 면제조건 명시",
+    "tokens": 1445
+  },
+  "c23fef46ad7c80c5496dd4a4": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "이자 관련 내용 없음",
+    "tokens": 1497
+  },
+  "2ed26bb797784db0b133cbb7": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "만기 자금 운용 절차 구체적 안내",
+    "tokens": 1308
+  },
+  "cf6469062f6e303af9396fd2": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "서류 분실 시 처리 절차 명시",
+    "tokens": 1800
+  },
+  "d960fc1679e13ff6e88ad48c": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "재환전 1백만원 초과 처리 절차 명시",
+    "tokens": 1467
+  },
+  "d530c99f33ce28cf407db4d9": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "신분증 지참 본인 수령 명시",
+    "tokens": 1430
+  },
+  "29cbec63b9d2e30e05f1899b": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "계좌 잔액 관련 내용 없음",
+    "tokens": 1292
+  },
+  "32735ba1d8d4c50b7c7510d0": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수표 발행일 미기재 처리 규정 포함",
+    "tokens": 1160
+  },
+  "18fa863fa1ff38e241acb16d": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "수수료·위약금 없음 명시",
+    "tokens": 1269
+  },
+  "c3da7b91285c2401c685066d": {
+    "decision": "refuse",
+    "stage": "llm",
+    "llm_reason": "연체 시 집 처분 안내 없음",
+    "tokens": 1431
+  },
+  "0c31e09960d2a2402ed1cc92": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "원금 손실 가능성 명확히 안내됨",
+    "tokens": 1159
+  },
+  "f480980597c18d41111d7c38": {
+    "decision": "answer",
+    "stage": "llm",
+    "llm_reason": "외국인 인터넷뱅킹 해외송금 절차 명시",
+    "tokens": 1240
+  }
+}

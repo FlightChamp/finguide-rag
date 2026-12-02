@@ -1,0 +1,125 @@
+{
+  "code": {
+    "bundle": "c3bc783ea358aa9b3afec5a9e24c4cdcc95d7551a41e006f3712d1218dd1013f",
+    "files": {
+      "src/finguide_rag/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "src/finguide_rag/chunking/__init__.py": "4099db9c076a1260de2da6de40c04b9b2cba70d36ff6c511625eec4b279c8c85",
+      "src/finguide_rag/chunking/base.py": "cdf9d2fc1b85efe0c23ce4701b54a2d4a1f928972a7944452eb7340f4bd254c9",
+      "src/finguide_rag/chunking/factory.py": "7d64df2e7135509200fe525b5375731731749e7bee60374b40416d281ba61d59",
+      "src/finguide_rag/chunking/flat_chunker.py": "ceaaa1f7de2fc4d2fc8f32b0b77caf00569c069fb299d5199dad620e0e26ed20",
+      "src/finguide_rag/chunking/structural_chunker.py": "99f7e9701c0dd6041205cde59d090047bf597912e3fc944786a4e20c2da30b82",
+      "src/finguide_rag/embedding/__init__.py": "c82acda83feefd86345b232ed237d6b78f0b3accc01286f907386916297ab6cd",
+      "src/finguide_rag/embedding/embedder.py": "c5ed71846a10f02cdd56ea9fb93dffdfafa452f1792f14a31a5a81b158101953",
+      "src/finguide_rag/embedding/hf_encoder.py": "e02187112200a0691be88811986057be0e666ca39a1dfafe347016281a76cb63",
+      "src/finguide_rag/embedding/store.py": "a383794ddb4a2f8a9f317d5fe064f3734bb8965a9397a6a2bd63f565075a00b7",
+      "src/finguide_rag/evaluation/__init__.py": "8f72c496fa6192bc0b0ffbf89164ff2cfe994e86e33ea64b9a9e0f319b5f3998",
+      "src/finguide_rag/evaluation/metrics.py": "e01c8d26e2cdbb4727517ca75814e8fe6428d0b1de74ce773c00045cd83f366c",
+      "src/finguide_rag/generation/__init__.py": "869a0ff341a6fe9b355d5c7ee7598e46abdb071a20084eed60674699c54b8d95",
+      "src/finguide_rag/generation/catalog_matcher.py": "fff9148c35a8049e4a28678108d8e0d59eb00ee4fbb4757ac787a0a6a306b236",
+      "src/finguide_rag/generation/generator.py": "e3b1c6c42664241b23f6168f847e6e9259e33c6a300676f40c4aa87cb2137c33",
+      "src/finguide_rag/generation/pipeline.py": "24ba3261e75c7caa93fba66251163dd1b1ade53832ed35098201108ea640555d",
+      "src/finguide_rag/generation/product_catalog.py": "123067ef000de381f9f0e1afa589d312d1d2d6ecadd4c94de903612d180f9c75",
+      "src/finguide_rag/generation/product_match.py": "4fe112b0c9b89cf8bb9bc42dd402bc2ca6167fe50dcffb70668a185ade3a8305",
+      "src/finguide_rag/generation/query_analyzer.py": "14bcef280c20825078690a6e798372b673b6bb6cb828f387a67e8a9c188a352e",
+      "src/finguide_rag/generation/refusal.py": "30e7bf7588e8051ac3dc7f6ebd3b4fdc95ceff42e003dd524903f65a35cd72ac",
+      "src/finguide_rag/parsing/__init__.py": "60a502d01102808cd32530ef52d584d3401806648cca5d4b8e7320b849e3abc9",
+      "src/finguide_rag/parsing/base.py": "4917391f6bb92b820a27404e3e199bed8b1d818ef98519876c78c6033b3321b1",
+      "src/finguide_rag/parsing/factory.py": "bd7b14c002d274dae268910d5c479dd984379631581540a9a11b0979ba3ace26",
+      "src/finguide_rag/parsing/faq_parser.py": "12c268c3224b564119cfbc14b72a1d5b3432b5b45bb905cb733ec87f950d281b",
+      "src/finguide_rag/parsing/pdf_parser.py": "190197857ff51dc05b739747022a3ff3e8affe30666e6a1c6523ac9e965f5003",
+      "src/finguide_rag/retrieval/__init__.py": "f1e969302024700074e7c3083888a54bdcbed39d048276d2d54866c061d265bc",
+      "src/finguide_rag/retrieval/hybrid_retriever.py": "3facc9a26bf0af27fa83f772df61f55fdb17d16af31950232afae7affb2f3902",
+      "src/finguide_rag/retrieval/sparse_retriever.py": "f2e93030c2a3009ff2ae14c7a05ffe5c73492823c0f23857b3f582c6a2c62195",
+      "src/finguide_rag/schema.py": "fd9b187c1c09f36321e4dcce2111bb27690a31e3e7784b7282abc1eae2cdd2f3",
+      "src/finguide_rag/ui/__init__.py": "49d28feb8ccf3dbd77d06428a33b32a25e579f59f958f8a0d9b012bdbf5cd81e",
+      "src/finguide_rag/ui/v2_theme.py": "746619eb2464b6041695c787dee29989ddd907d02548162d0d4756278ccf999a",
+      "src/finguide_rag/ui/v2_view.py": "166f25411918c6be617c35ff0cb7703bb0856af7a5d3b50c62bb0bb8e97943ff",
+      "src/finguide_rag/verification/__init__.py": "3b012a0a0878d74aba9ea7171cea58a8f8a161d4bef55d5d3abd15bab5274230",
+      "src/finguide_rag/verification/back_verify.py": "b79a8de3cafdeedc1930af0f670056d375b7f56cbe6606d31c64c2eb0ccfb90c",
+      "src/finguide_rag/verification/bv_perturb.py": "1ac28f82f97df6cd3553e51a237f423f26acbe3289196b7b3d813e5bc83497e9",
+      "src/finguide_rag/verification/claim_verifier.py": "ea63399f025cd373dd9395ad668256f1681b771778acee893bac4b7c509d4667",
+      "src/finguide_rag/verification/numeric.py": "e5631f8890069715a0151d06b8867792dc3c8af2d63f82a547810d5f4e3d15ee",
+      "src/finguide_rag/verification/policy.py": "44799a4b1ba1ab45d7090d2850266f017b5870cadf283a17161989a614c5a608",
+      "src/finguide_rag/verification/rules.py": "8f56588a9e7ac0eb81fb5796e8b39693acd777fb6ccb80c6b98f3051c470ef0d",
+      "src/finguide_rag/verification/schema.py": "7a9b7f5684bd6508d11c9bc894d1b9bd628c30416df2a64420fdf743b41f7d56",
+      "src/finguide_rag/verification/scope.py": "f323c81af0d8b4c3bbe1d7f75441dfff47f0b98cff4167e8acf043261498d355",
+      "src/finguide_rag/verification/service.py": "54b80400ffe2be0e3e235fac5e5b50e8c6c3369ad3f8c69f34d6cfa93f09e182",
+      "src/finguide_rag/verification/simplify.py": "68bf9dfffb98823e2db8ec667cbfc59672492ff39695c0e93024c674adaeecfe"
+    }
+  },
+  "created": "2026-12-02T16:19:55",
+  "embedding_fingerprint": {
+    "dim": 384,
+    "head3": [
+      0.081217,
+      -0.001577,
+      -0.040071
+    ],
+    "probe": "예금자보호 한도와 중도해지 이율은 어떻게 되나요?",
+    "sha256_round6": "8ba2fdf7151bf245a92c1a0adf408c032499c1502da45527bb56da32de1a38ea"
+  },
+  "files": {
+    "data/eval/refusal_eval.csv": "7c80c6ddfe6217900702da58ac5cbc7c41f6f9528008f490d584cb549215eac7",
+    "data/eval/retrieval_eval.csv": "850d10fc48250878d400560ad6dd236fcdaabf6672c864449bb0f61ef5a0409e",
+    "data/indexes/bm25/default/bm25.pkl": "06150f1f67537715f845ca71ae334304f33feea9d0495b28446d194daeaf4f6f",
+    "data/indexes/faiss/e5-small/chunks_meta.jsonl": "4707663ec8ef7c6c485d90ba0dbe67d84d5e25a42739ed8359561d01c9181765",
+    "data/indexes/faiss/e5-small/config.json": "d64f278aef295a757005d29ec039f78b72d7f11dd0423377f1717c0e95401af3",
+    "data/indexes/faiss/e5-small/index.faiss": "75dccdffcfc29556edd6e80a633dfffe3084f209d6faee36961a4b9525a8cfc3",
+    "data/interim/chunks.jsonl": "ce44206255c2559123c401beee196f038d7d471f1c51162bccb5b15fe40b42ee",
+    "data/interim/product_catalog.json": "735812184480d3ee47d82d3fb3354c07e1f80e69ffecea4e417d2af4294dc41b",
+    "data/interim/refusal_verify_cache_e5-small_a05_gpt-41-mini.json": "4573ef5685af7551a5d5bdaddc56fae6bf6814659f3165f0c76331a5804b59b9"
+  },
+  "git": {
+    "branch": "v2/dev",
+    "dirty_count": 8,
+    "dirty_relevant": [],
+    "head": "c31e6c4d405fce58502d0d13e4ee8498d6f065d4"
+  },
+  "llm": {
+    "cache_calls": 73,
+    "cache_hits": 41,
+    "cache_misses": 0,
+    "llm_errors": 0,
+    "mode": "call-missing",
+    "model": "gpt-4.1-mini"
+  },
+  "pipeline": {
+    "evidence_n": 3,
+    "retrieval_metric_top_k": 20,
+    "top_k": 10
+  },
+  "prompts": {
+    "GENERATE_SYSTEM": "d2f585e2e1c7b7a55b226cfb227b209043bdbb43ebd1faddf32a3ca897b5a429",
+    "VERIFY_SYSTEM": "7c1df2077fff2b39dc303b3544ad166901e2520d343f1005e025153de59f8cb1"
+  },
+  "purpose": "v2-C 착수 전 하나은행 경로 기준선 (원본 v1 라벨, 읽기 전용)",
+  "retriever": {
+    "alpha": 0.5,
+    "candidate_k": 100,
+    "class": "HybridRetriever",
+    "embedding_model_id": "intfloat/multilingual-e5-small",
+    "embedding_model_key": "e5-small",
+    "faiss_size": 2999,
+    "method": "weighted",
+    "normalize": "minmax",
+    "query_prefix": "query: ",
+    "rrf_k": 60
+  },
+  "schema": "c-baseline-v1",
+  "thresholds_runtime": {
+    "BLANK_RATIO_THRESHOLD": 0.2,
+    "HARD_REFUSE_GAP15": 0.08,
+    "HARD_REFUSE_TOP1": 0.75
+  },
+  "versions": {
+    "faiss": "1.14.3",
+    "kiwipiepy": "0.23.2",
+    "numpy": "2.5.1",
+    "openai": "2.52.0",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "python": "3.14.6",
+    "rank_bm25": "unknown",
+    "sentence_transformers": "5.6.1",
+    "torch": "2.13.0+cpu"
+  }
+}

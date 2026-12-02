@@ -1,0 +1,63 @@
+{
+  "refusal53": {
+    "decisions": {
+      "offline": {
+        "false_answer": "0/33",
+        "far": 0.0,
+        "fn": 0,
+        "fp": 20,
+        "not_decided": 0,
+        "over_refusal": "20/20",
+        "over_refusal_rate": 1.0,
+        "tn": 0,
+        "tp": 33
+      },
+      "online": {
+        "false_answer": "1/33",
+        "far": 0.0303,
+        "fn": 1,
+        "fp": 2,
+        "not_decided": 0,
+        "over_refusal": "2/20",
+        "over_refusal_rate": 0.1,
+        "tn": 18,
+        "tp": 32
+      }
+    }
+  },
+  "retrieval96": {
+    "decisions": {
+      "offline": {
+        "refuse": 96
+      },
+      "online": {
+        "answer": 82,
+        "refuse": 14
+      }
+    },
+    "retrieval": {
+      "chunk": {
+        "full_recall@10": 0.7451,
+        "mrr": 0.695,
+        "n": 96,
+        "ndcg@10": 0.6523,
+        "precision@5": 0.2646,
+        "recall@1": 0.5729,
+        "recall@10": 0.8958,
+        "recall@3": 0.7917,
+        "recall@5": 0.8229
+      },
+      "doc": {
+        "full_recall@10": 0.9861,
+        "mrr": 0.8277,
+        "n": 96,
+        "ndcg@10": 0.8625,
+        "precision@5": 0.2396,
+        "recall@1": 0.7292,
+        "recall@10": 0.9896,
+        "recall@3": 0.9062,
+        "recall@5": 0.9792
+      }
+    }
+  }
+}
